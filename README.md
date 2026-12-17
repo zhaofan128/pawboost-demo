@@ -48,3 +48,33 @@ as a `file://` URL may block that fetch; the page offers a manual loader).
 
 - `index.html` — the whole prototype (single file).
 - `model.json` — exported need-score model coefficients and metrics.
+
+## Local pet data
+
+Need Score, Sponsor Match and the Shelter Board share one pet record model
+(unique ID, profile, need score, photo result and adoption status). Edits are
+stored only in the current browser via `localStorage` and can be exported or
+imported as JSON. This is **not** a shared shelter database and does not sync
+between users or devices. Demo pets remain labelled; imported pets are
+labelled `IMPORTED`.
+
+## Security and privacy notes
+
+- Pet photos and background images are processed locally and are not uploaded.
+- Uploads are checked by magic bytes and size/dimension limits.
+- `model.json` is schema-validated before inference; invalid models are rejected.
+- MobileNet libraries are version-pinned and loaded with SRI on demand.
+- GitHub Pages cannot set response headers, so CSP is delivered by meta tag;
+  `frame-ancestors` and HSTS therefore need a header-capable host.
+
+## Tests
+
+```bash
+node tests/unit.test.mjs
+python3 tests/e2e_test.py   # headless Chromium; see file header for env vars
+```
+
+Unit tests cover escaping, image sniffing, model schema/regression,
+matching edge cases and pet sanitisation. E2E covers the main flows and
+failure paths in headless Chromium. iOS Safari, Firefox and Edge were not
+available in the audit environment and are not claimed as tested.

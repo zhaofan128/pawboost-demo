@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f1e9">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NhsVHr6fJ5NklLVe0P3k7Mv0n9Kt/Vog7kDopUWsnq4=' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'sha256-7YzzdzhV+7jmVTUvEnzDueylsgGX91MCOvFLoZRILy0='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://tfhub.dev https://cdn.jsdelivr.net https://storage.googleapis.com; font-src 'self' data:; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>PawBoost — AI Listing Makeover &amp; Sponsor Match (Prototype)</title>
 <meta name="description" content="Prototype: browser-side photo makeover, need-score model, and sponsor matching for long-waiting shelter pets. Demo data is labelled.">
 <!-- PawBoost single-file prototype, tabbed UI (EN/中文). Optional CDN only for
@@ -774,6 +776,19 @@
   body.card-drag nav.tabs{background:rgba(255,252,246,.86)}
   body.theme-dark.card-drag header.top{background:rgba(26,21,19,.88)}
   body.theme-dark.card-drag nav.tabs{background:rgba(26,21,19,.86)}
+  /* Phase 15 audit: data layer, a11y, overflow guards (style preserved) */
+  .grid2>*,.grid3>*,.row>*{min-width:0} img{max-width:100%}
+  input,select,textarea{min-width:0;max-width:100%}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .data-panel{margin-top:16px}.data-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .data-actions button,.data-actions .btn{padding:9px 16px;font-size:14px}
+  .status-select{min-width:118px;padding:7px 9px;border-radius:10px}
+  .mini-btn{padding:7px 13px;font-size:13px}
+  .deck-card.top:focus-visible{outline:3px solid rgba(15,118,110,.65);outline-offset:3px}
+  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .table-scroll table{min-width:680px}
+  [aria-invalid="true"]{border-color:var(--bad)!important}
+  @media(max-width:480px){.data-actions>*{flex:1 1 auto}.status-select{min-width:104px}}
 </style>
 </head>
 <body>
@@ -795,7 +810,7 @@
   <div class="top-actions"><button id="bgBtn" class="secondary glass-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Background"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-image"/></svg></button>
   <button id="langBtn" class="secondary glass-btn" type="button" aria-haspopup="menu" aria-expanded="false">中文</button></div>
 <div id="bgMenu" role="menu" aria-label="Background"><button type="button" id="bgUploadBtn">Upload background</button><button type="button" id="bgResetBtn">Reset default</button><p id="bgStatus" class="small"></p></div>
-<input type="file" id="bgInput" accept="image/*" class="hidden" aria-label="Upload background image">
+<input type="file" id="bgInput" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" aria-label="Upload background image">
 <div id="langMenu" role="menu" aria-label="Language"><button type="button" role="menuitemradio" data-lang="en"><span>English</span><span class="tick">✓</span></button><button type="button" role="menuitemradio" data-lang="zh"><span>中文</span><span class="tick">✓</span></button></div>
 </div></header>
 <nav class="tabs" aria-label="PawBoost sections"><span class="lens" aria-hidden="true"></span><a href="#home" data-nav="home"><span class="ic"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-home"/></svg></span><span class="lb">Home</span></a><a href="#makeover" data-nav="makeover"><span class="ic"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-camera"/></svg></span><span class="lb">Photo</span></a><a href="#need" data-nav="need"><span class="ic"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-target"/></svg></span><span class="lb">Need</span></a><a href="#match" data-nav="match"><span class="ic"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-heart"/></svg></span><span class="lb">Match</span></a><a href="#copy" data-nav="copy"><span class="ic"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-pen"/></svg></span><span class="lb">Copy</span></a><a href="#cost" data-nav="cost"><span class="ic"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-receipt"/></svg></span><span class="lb">Cost</span></a></nav>
@@ -804,7 +819,7 @@
     <span class="badge">PetFinder.my · Malaysia</span>
     <h1>Every pet deserves a listing<br>that gets them home.</h1>
     <p class="lead">RM9 pricing model (demo): owners fund a makeover; revenue goes to the longest-waiting shelter pets, ranked by Need Score (ROC-AUC 0.707).</p>
-    <div class="chips"><span class="badge">First load ~97 KB</span><span class="badge">RM0 / 1,000 users</span>
+    <div class="chips"><span class="badge">First load ~107 KB</span><span class="badge">RM0 / 1,000 users</span>
       <span class="badge">Photos on-device</span></div>
     <div class="row" style="justify-content:center">
       <a class="btn" href="#makeover" data-nav="makeover">Try the photo makeover →</a></div>
@@ -830,16 +845,18 @@
         <p class="drop-title"><b>Upload a pet photo</b></p>
         <p class="drop-sub small">Tap to choose, or drop an image here.</p>
         <p class="drop-file hidden" id="dropFile"><img id="dropThumb" alt=""><span id="dropName"></span></p>
-        <p class="drop-note small">Real photos only — no fake results.</p>
-        <input type="file" id="photoInput" accept="image/*" class="hidden" aria-label="Upload pet photo">
+        <p class="drop-note small">JPG/PNG/WebP/GIF · max 12 MB · stays on this device.</p>
+        <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" aria-label="Upload pet photo">
       </div>
       <div id="cdnNotice" class="notice warn hidden" role="status"></div>
+      <p id="photoStatus" class="small" role="status" aria-live="polite"></p>
       <div class="grid2" style="margin-top:16px">
         <div>
           <img id="previewImg" class="hidden" alt="Your uploaded pet photo preview">
           <p id="noPhoto" class="small" style="text-align:center">Preview will appear here.</p>
           <div class="row" style="justify-content:center">
             <button id="classifyBtn" disabled>Run MobileNet (~17 MB)</button>
+            <button id="photoCancelBtn" class="secondary hidden" type="button">Cancel photo</button>
           </div>
           <p class="small" style="text-align:center">First run downloads ~17 MB. Offline: stats still work.</p>
           <div id="classifyResult"></div>
@@ -860,6 +877,8 @@
     <p class="sub">Long-wait risk, trained model, run in-browser. No model = no score.</p>
     <div id="modelNotice" class="notice warn" role="status">Checking for <span class="mono">model.json</span>…</div>
     <div id="modelMetrics"></div>
+    <details class="card" style="margin-bottom:16px"><summary>Model scope &amp; calibration</summary>
+      <p class="small">Logistic regression + engineered features + TF-IDF text, Platt-calibrated. It estimates long-wait risk (31+ days) for prioritisation; ROC-AUC 0.707 is ranking quality, not accuracy or a guarantee. Photo pixels are not model inputs. Shelters can override.</p></details>
     <div class="card">
       <form id="needForm" novalidate>
         <div class="grid3">
@@ -888,7 +907,7 @@
           <div><label for="fQuantity">Quantity</label>
             <input id="fQuantity" type="number" min="1" max="20" value="1"></div>
           <div><label for="fName">Pet name</label>
-            <input id="fName" type="text" placeholder="e.g. Mimi"></div>
+            <input id="fName" type="text" maxlength="60" placeholder="e.g. Mimi"></div>
           <div><label for="fBreed1">Breed</label>
             <select id="fBreed1"><option value="other">Other / not listed</option></select></div>
           <div><label for="fMixed">Mixed breed?</label>
@@ -905,11 +924,12 @@
             <input id="fVideoAmt" type="number" min="0" max="10" value="0"></div>
         </div>
         <label for="fDesc">Listing description</label>
-        <textarea id="fDesc" placeholder="e.g. Gentle, litter-trained, loves sunny windows…"></textarea>
+        <textarea id="fDesc" maxlength="5000" placeholder="e.g. Gentle, litter-trained, loves sunny windows…"></textarea>
         <p class="small"><b id="descLen">0</b> characters</p>
         <div class="row">
           <button type="submit" id="needBtn" disabled>Compute Need Score</button>
           <label class="btn secondary" for="modelFile" style="margin:0">Load model.json manually…</label>
+          <button class="secondary" id="modelRetryBtn" type="button">Retry model</button>
           <input type="file" id="modelFile" accept=".json,application/json" class="hidden">
         </div>
         
@@ -919,14 +939,14 @@
   </section></div>
 <div class="page" id="page-match"><section id="sponsor">
     <h2><svg class="ic-svg h2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-heart"/></svg>Sponsor Match <span class="badge demo">demo sample pets</span></h2>
-    <p class="sub">Six DEMO SAMPLE pets, ranked by fit + need.</p>
+    <p class="sub">DEMO SAMPLE / local pets, ranked by fit + need. Match % is fit, not adoption probability.</p>
     <div class="card">
       <div class="grid3">
         <div><label for="pSpecies">Species preference</label>
           <select id="pSpecies"><option value="any">No preference</option><option value="cat">Cat</option><option value="dog">Dog</option></select></div>
         <div><label for="pTrait">Personality you love</label>
           <select id="pTrait">
-            <option value="cuddly">Cuddly</option><option value="calm">Calm</option>
+            <option value="any">No preference</option><option value="cuddly">Cuddly</option><option value="calm">Calm</option>
             <option value="playful">Playful</option><option value="gentle">Gentle</option>
             <option value="independent">Independent</option><option value="energetic">Energetic</option>
           </select></div>
@@ -937,15 +957,32 @@
         <span class="small">40% trait · 25% species · 20% budget · 15% need</span></div>
       <div id="donateNotice" class="notice info hidden" role="status"></div>
     </div>
+    <div class="card data-panel" aria-labelledby="localDataTitle">
+      <h3 id="localDataTitle" style="margin:0">Local pet data</h3>
+      <p class="small" id="localDataNote">Demo pets are labelled. Edits stay in this browser only (localStorage) — not shared, not a shelter database.</p>
+      <div class="grid3">
+        <div><label for="newPetName">Pet name</label><input id="newPetName" maxlength="60" placeholder="e.g. Ah Boi"></div>
+        <div><label for="newPetSpecies">Species</label><select id="newPetSpecies"><option value="cat">Cat</option><option value="dog">Dog</option></select></div>
+        <div><label for="newPetGoal">Goal (RM)</label><input id="newPetGoal" type="number" min="0" max="100000" value="300"></div>
+      </div>
+      <div class="data-actions">
+        <button id="addPetBtn" type="button">Add local pet</button>
+        <button id="exportPetsBtn" class="secondary" type="button">Export JSON</button>
+        <label class="btn secondary" for="importPetsFile" style="margin:0">Import JSON</label>
+        <input id="importPetsFile" type="file" accept=".json,application/json" class="hidden">
+        <button id="resetPetsBtn" class="secondary" type="button">Reset demo pets</button>
+      </div>
+      <p id="petDataStatus" class="small" role="status" aria-live="polite"></p>
+    </div>
     <div id="deckWrap"></div>
     <div class="grid3" id="petGrid" style="margin-top:16px"></div>
   </section>
 <section id="shelter">
     <h2><svg class="ic-svg h2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-home"/></svg>Shelter dashboard <span class="badge demo">demo board</span></h2>
-    <p class="sub">Demo board, ranked by need.</p>
-    <div class="card"><div style="overflow-x:auto">
+    <p class="sub">Same local data as Sponsor Match, ranked by need.</p>
+    <div class="card"><div class="table-scroll" tabindex="0" aria-label="Shelter priority table">
       <table><thead><tr><th>Priority</th><th>Pet (demo)</th><th>Need level</th>
-        <th>Demo goal</th><th>Use</th><th>Suggested action</th></tr></thead>
+        <th>Demo goal</th><th>Use</th><th>Status</th><th>Suggested action</th><th>Actions</th></tr></thead>
       <tbody id="shelterRows"></tbody></table></div>
       <p class="small">RM9 pool funds this list top-down.</p>
     </div>
@@ -955,11 +992,11 @@
     <p class="sub">Templates, no LLM. Edit → generate → copy.</p>
     <div class="card">
       <div class="grid3">
-        <div><label for="cName">Pet name</label><input id="cName" value="Mimi"></div>
+        <div><label for="cName">Pet name</label><input id="cName" value="Mimi" maxlength="60"></div>
         <div><label for="cSpecies">Species</label>
           <select id="cSpecies"><option value="cat">Cat</option><option value="dog">Dog</option></select></div>
         <div><label for="cAge">Age (months)</label><input id="cAge" type="number" min="0" value="14"></div>
-        <div><label for="cTrait">Personality (comma-separated)</label><input id="cTrait" value="calm, cuddly"></div>
+        <div><label for="cTrait">Personality (comma-separated)</label><input id="cTrait" value="calm, cuddly" maxlength="160"></div>
         <div><label for="cNeed">Need level</label>
           <select id="cNeed"><option>High</option><option>Elevated</option><option>Moderate</option><option>Lower</option></select></div>
         <div><label for="cGoal">Goal (RM)</label><input id="cGoal" type="number" min="0" value="350"></div>
@@ -969,7 +1006,8 @@
       <div class="row"><button id="copyGenBtn">Generate copy</button>
         <button id="copyBtn" class="secondary" disabled>Copy to clipboard</button>
         <span id="copyStatus" class="small"></span></div>
-      <label for="copyOut">Generated copy</label>
+      <p class="small">Draft only — verify every fact before posting. Nothing here proves a donation was received or paid to a shelter.</p>
+      <label for="copyOut">Generated copy (editable)</label>
       <textarea id="copyOut" style="min-height:150px" placeholder="Generated copy will appear here…"></textarea>
     </div>
   </section></div>
@@ -977,10 +1015,10 @@
     <h2><svg class="ic-svg h2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-receipt"/></svg>Near-zero running cost</h2>
     <p class="sub">Measured live, 2026-12-18. No server, no per-call API.</p>
     <div class="grid3">
-      <div class="card"><h3 style="margin-top:0">First load: ~97 KB</h3>
-        <p class="small">index.html 146,344 B → <b>43,735 B</b> gzip; model.json 145,251 B → <b>52,837 B</b> gzip. Repeat visits use cache.</p></div>
+      <div class="card"><h3 style="margin-top:0">First load: ~107 KB</h3>
+        <p class="small">index.html + model.json, gzip measured locally before release. Repeat visits use cache.</p></div>
       <div class="card"><h3 style="margin-top:0">Per 1,000 users: RM0</h3>
-        <p class="small">1,000 cold visits ≈ <b>97 MB</b> of free GitHub Pages bandwidth (~0.097% of 100 GB/month). Hosting: <b>RM0</b>.</p></div>
+        <p class="small">1,000 cold visits ≈ <b>107 MB</b> of free GitHub Pages bandwidth (~0.107% of 100 GB/month). Hosting: <b>RM0</b>.</p></div>
       <div class="card"><h3 style="margin-top:0">Browser-side ML</h3>
         <p class="small">Need Score runs on-device: <b>zero server compute</b>. MobileNet optional, ~17.2 MB from free CDNs on first click. Photos never leave the device.</p></div>
       <div class="card"><h3 style="margin-top:0">No APIs</h3>
@@ -992,7 +1030,7 @@
       <div class="faq"><button type="button" class="faq-q" aria-expanded="false"><span>How accurate is the Need Score?</span><span class="chev">›</span></button>
         <div class="faq-a"><div><p class="small">ROC-AUC 0.707 (wait of 31+ days). Prioritises help, not a guarantee; shelters can override.</p></div></div></div>
       <div class="faq"><button type="button" class="faq-q" aria-expanded="false"><span>Why RM0 per 1,000 users?</span><span class="chev">›</span></button>
-        <div class="faq-a"><div><p class="small">First load ~97 KB → 1,000 cold users ≈ 97 MB free bandwidth. No server, no API: RM0 per 1,000 users.</p></div></div></div>
+        <div class="faq-a"><div><p class="small">First load ~107 KB → 1,000 cold users ≈ 107 MB free bandwidth. No server, no API: RM0 per 1,000 users.</p></div></div></div>
     </div>
   </section></div>
   <footer>Prototype · DEMO SAMPLE pets, RM9 + goals illustrative · No payment · Scores are estimates, not guarantees.</footer>
@@ -1002,6 +1040,29 @@
 const $ = id => document.getElementById(id);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let LANG = "en";
+const isZh = () => LANG === "zh";
+const isFiniteNum = v => typeof v === "number" && Number.isFinite(v);
+const safeStore = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+  remove(k) { try { localStorage.removeItem(k); return true; } catch (e) { return false; } }
+};
+function needLevelFromProb(prob) {
+  return prob >= 0.75 ? "High" : prob >= 0.5 ? "Elevated" : prob >= 0.3 ? "Moderate" : "Lower";
+}
+/* Real-format sniffing: extension/MIME are attacker-controlled, magic bytes are not. */
+async function sniffImage(file) {
+  if (!file || !file.size) return null;
+  const b = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  const ascii = (a, z) => String.fromCharCode(...b.slice(a, z));
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "jpeg";
+  if (b[0] === 0x89 && ascii(1, 4) === "PNG") return "png";
+  if (ascii(0, 4) === "GIF8") return "gif";
+  if (ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") return "webp";
+  return null;
+}
+const IMAGE_LIMITS = { bytes: 12 * 1024 * 1024, side: 12000, pixels: 40000000 };
 
 
 /* ---------- Interaction effects: every action answers ---------- */
@@ -1019,24 +1080,27 @@ function markError(id, msg) {
   let m = f.querySelector(".fx-msg");
   if (!m) { m = document.createElement("div"); m.className = "fx-msg"; f.appendChild(m); }
   m.textContent = msg;
-  const input = $(id);
+const input = $(id);
+if (!m.id) m.id = id + "-error";
+input.setAttribute("aria-invalid", "true"); input.setAttribute("aria-describedby", m.id);
   input.classList.remove("shake"); void input.offsetWidth; input.classList.add("shake");
   input.focus({ preventScroll: false });
   return false;
 }
-function clearError(id) { const f = fieldOf(id); if (f) f.classList.remove("err"); }
-function checkNum(id, min, max, label) {
-  const v = $(id).value.trim(), n = Number(v);
-  if (v === "" || !isFinite(n) || n < min || n > max)
-    return markError(id, label + " must be between " + min + " and " + max + ".");
-  clearError(id); return true;
+function clearError(id) { const f = fieldOf(id); if (f) f.classList.remove("err");
+const input = $(id); if (input) { input.removeAttribute("aria-invalid"); input.removeAttribute("aria-describedby");}}
+function checkNum(id, min, max, label, integer) {
+const v = $(id).value.trim(), n = Number(v);
+if (v === "" || !isFinite(n) || n < min || n > max || (integer && !Number.isInteger(n)))
+return markError(id, label + " must be " + (integer ? "a whole number " : "") + "between " + min + " and " + max + ".");
+clearError(id); return true;
 }
 function checkText(id, label) {
   if (!$(id).value.trim()) return markError(id, label + " can't be empty.");
   clearError(id); return true;
 }
 /* swipe deck state */
-let deckQueue = [], lastRanked = [];
+let deckQueue = [], lastRanked = [], rankSeq = 0; const hiddenPetIds = new Set();
 function renderDeck() {
   const wrap = $("deckWrap"); if (!wrap) return;
   if (!deckQueue.length) {
@@ -1050,17 +1114,24 @@ function renderDeck() {
     const p = r.pet, back = i > 0;
     const style = back ? `transform:scale(${1 - i * 0.05}) translateY(${i * 12}px);opacity:${1 - i * 0.25};z-index:${3 - i}`
                        : "z-index:3";
-    return `<div class="deck-card${i === 0 ? " top pop" : ""}" data-deck="${i}" style="${style}">
+    return `<div class="deck-card${i === 0 ? " top pop" : ""}" data-deck="${i}" style="${style}" ${i === 0 ? 'tabindex="0" role="button" aria-label="Top match. Press left or right arrow for next card."' : 'aria-hidden="true"'}>
       <div style="display:flex;justify-content:space-between;align-items:start">
-        <span class="pet-emoji"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-paw"/></svg></span><span class="badge demo">DEMO SAMPLE</span></div>
-      <h3 style="margin:8px 0 2px">${esc(p.name)} <span class="small">· ${p.species} · ${p.ageMonths} months</span></h3>
+        <span class="pet-emoji"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-paw"/></svg></span><span class="badge demo">${p.source === "local" ? "LOCAL" : "DEMO SAMPLE"}</span></div>
+      <h3 style="margin:8px 0 2px">${esc(p.name)} <span class="small">· ${esc(p.species)} · ${p.ageMonths} months</span></h3>
       <div><span class="match-score">${Math.round(r.score.total * 100)}%</span>
-        <span class="small">match · need <b class="${needClass(p.need)}">${p.need}</b> · demo goal RM${p.goal}</span></div>
+        <span class="small">match fit · need <b class="${needClass(p.need)}">${esc(p.need)}</b> · goal RM${p.goal}</span></div>
     </div>`;
   }).reverse().join("");
   wrap.innerHTML = `<div class="deck">${cards}</div>
-    <p class="small deck-hint">Drag the top card to flick through matches.</p>`;
-  attachDeckDrag(wrap.querySelector(".deck-card.top"));
+    <p class="small deck-hint">Drag, or focus the top card and use ← / →.</p>`;
+  const topCard = wrap.querySelector(".deck-card.top");
+  attachDeckDrag(topCard);
+  if (topCard) topCard.addEventListener("keydown", e => {
+    if (["ArrowLeft", "ArrowRight", "Enter", " "].includes(e.key)) {
+      e.preventDefault(); deckQueue.shift(); renderDeck();
+      const nextTop = wrap.querySelector(".deck-card.top"); if (nextTop) nextTop.focus();
+    }
+  });
 }
 function attachDeckDrag(card) {
   if (!card) return;
@@ -1131,7 +1202,7 @@ function showUndo(name, restore) {
     clearTimeout(undoTimer); t.classList.remove("show"); restore();
   });
 }
-function attachSwipeHide(wrapEl, name) {
+function attachSwipeHide(wrapEl, name, onHide) {
   const card = wrapEl.querySelector(".pet-card");
   let startX = 0, startY = 0, dx = 0, active = false, horiz = false;
   card.addEventListener("pointerdown", e => {
@@ -1178,7 +1249,8 @@ function attachSwipeHide(wrapEl, name) {
       setTimeout(() => {
         const parent = wrapEl.parentElement, next = wrapEl.nextSibling;
         wrapEl.remove();
-        showUndo(name, () => { wrapEl.classList.remove("collapsing");
+        if (onHide) onHide(true);
+showUndo(name, () => { if (onHide) onHide(false); wrapEl.classList.remove("collapsing");
           wrapEl.style.cssText = ""; card.style.transform = "";
           parent.insertBefore(wrapEl, next); });
       }, REDUCED ? 0 : 240);
@@ -1245,6 +1317,21 @@ document.querySelectorAll("input,select,textarea").forEach(el => {
 
 /* ---------- 2. Photo Makeover: canvas statistics ---------- */
 let currentImg = null; // HTMLImageElement of the uploaded photo
+let currentPhoto = null; // {id,url,fileName,stats,classification} — one source of truth
+let photoSeq = 0, classifySeq = 0, classifyBusy = false;
+function photoSay(en, zh) { const el = $("photoStatus"); if (el) el.textContent = isZh() ? zh : en; }
+function clearPhotoState(message) {
+  photoSeq++; classifySeq++;
+  if (currentPhoto && currentPhoto.url) URL.revokeObjectURL(currentPhoto.url);
+  currentImg = null; currentPhoto = null;
+  const prev = $("previewImg"); prev.removeAttribute("src"); prev.classList.add("hidden");
+  $("dropThumb").removeAttribute("src"); $("dropFile").classList.add("hidden");
+  $("noPhoto").classList.remove("hidden"); $("classifyBtn").disabled = true;
+  $("photoCancelBtn").classList.add("hidden"); $("classifyResult").innerHTML = "";
+  $("appealScore").textContent = "–"; $("appealMeter").style.transform = "scaleX(0)";
+  window._lastStats = null;
+  if (message) photoSay(message[0], message[1]);
+}
 
 function analyseImage(img) {
   const MAX = 512, scale = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
@@ -1341,30 +1428,69 @@ function renderStats(s) {
   $("tipList").innerHTML = tips.map(t => "<li>" + esc(t) + "</li>").join("");
 }
 
-function handlePhotoFile(file) {
+async function handlePhotoFile(file) {
   if (!file) return;
-  const df = $("dropFile");
-  if (df) { $("dropName").textContent = file.name || "photo";
-    df.classList.remove("hidden"); }
-  $("statList").innerHTML = skeletonHTML(true);
-  $("tipList").innerHTML = '<li class="small">Analysing pixels…</li>';
+  const seq = ++photoSeq; classifySeq++;
+  const fail = (en, zh) => {
+    if (seq !== photoSeq) return;
+    clearPhotoState();
+    $("statList").innerHTML = '<div class="notice err" role="alert">' + esc(isZh() ? zh : en) + "</div>";
+    $("tipList").innerHTML = '<li class="small">' + esc(isZh() ? "请换一张 JPG/PNG/WebP/GIF。" : "Try a JPG/PNG/WebP/GIF photo.") + "</li>";
+    photoSay(en, zh);
+  };
+  if (file.size === 0) return fail("That file is empty.", "文件为空。");
+  if (file.size > IMAGE_LIMITS.bytes) return fail("Photo is over 12 MB — please choose a smaller file.", "照片超过 12 MB，请选小一点的文件。");
+  let kind = null;
+  try { kind = await sniffImage(file); } catch (e) { kind = null; }
+  if (seq !== photoSeq) return;
+  if (!kind) return fail("That file is not a real JPG/PNG/WebP/GIF image.", "这不是真实的 JPG/PNG/WebP/GIF 图片。");
   const url = URL.createObjectURL(file);
   const img = new Image();
   img.onload = () => {
+    if (seq !== photoSeq) { URL.revokeObjectURL(url); return; }
+    const w = img.naturalWidth, h = img.naturalHeight;
+    if (!w || !h || w > IMAGE_LIMITS.side || h > IMAGE_LIMITS.side || w * h > IMAGE_LIMITS.pixels) {
+      URL.revokeObjectURL(url);
+      return fail("Image dimensions are too large (max 12000 px per side, 40 megapixels).", "图片尺寸过大（单边最多 12000px，总计 4000 万像素）。");
+    }
+    if (currentPhoto && currentPhoto.url && currentPhoto.url !== url) URL.revokeObjectURL(currentPhoto.url);
     currentImg = img;
-    const prev = $("previewImg");
-    prev.src = url; prev.classList.remove("hidden");
-    const th = $("dropThumb"); if (th) th.src = url;
+    currentPhoto = { id: seq, url, fileName: file.name || "photo", kind, width: w, height: h, stats: null, classification: null };
+    $("dropName").textContent = currentPhoto.fileName;
+    $("dropFile").classList.remove("hidden");
+    const prev = $("previewImg"); prev.src = url; prev.classList.remove("hidden");
+    $("dropThumb").src = url;
     $("noPhoto").classList.add("hidden");
     $("classifyBtn").disabled = false;
+    $("photoCancelBtn").classList.remove("hidden");
     $("classifyResult").innerHTML = "";
-    try { const st = analyseImage(img); setTimeout(() => { renderStats(st); $("statList").classList.add("fade-in"); }, FX_DELAY); }
-    catch (e) { $("statList").innerHTML = '<div class="notice err">Could not read pixels from this image (' + esc(e.message) + '). Try a JPG/PNG.</div>'; }
+    $("statList").innerHTML = skeletonHTML(true);
+    $("tipList").innerHTML = '<li class="small">Analysing pixels…</li>';
+    photoSay("Photo loaded locally. Analysing…", "照片已在本设备加载，正在分析…");
+    try {
+      const st = analyseImage(img);
+      if (![st.brightness, st.contrast, st.sharpness, st.subjectPct, st.appeal].every(Number.isFinite)) throw new Error("non-finite statistics");
+      currentPhoto.stats = st;
+      setTimeout(() => {
+        if (seq !== photoSeq || !currentPhoto || currentPhoto.id !== seq) return;
+        renderStats(st); $("statList").classList.add("fade-in");
+        photoSay("Photo analysis ready.", "照片分析完成。");
+        if (window.__attachPhotoToPet) window.__attachPhotoToPet(st);
+      }, FX_DELAY);
+    } catch (e) {
+      if (seq === photoSeq) fail("Could not read pixels from this image. Try another JPG/PNG.", "无法读取这张图片的像素，请换一张 JPG/PNG。");
+    }
   };
-  img.onerror = () => { $("statList").innerHTML = '<div class="notice err">That file could not be loaded as an image.</div>'; };
+  img.onerror = () => { URL.revokeObjectURL(url); fail("That image is damaged or unsupported.", "图片已损坏或不受支持。"); };
   img.src = url;
 }
-$("photoInput").addEventListener("change", e => handlePhotoFile(e.target.files[0]));
+$("photoCancelBtn").addEventListener("click", () => {
+  clearPhotoState(["Photo cleared. Nothing was uploaded.", "照片已清除，未上传任何内容。"]);
+  $("statList").innerHTML = '<p class="small">Upload to measure brightness, contrast, sharpness, subject size.</p>';
+  $("tipList").innerHTML = '<li class="small">Tips appear after analysis.</li>';
+  $("photoInput").value = "";
+});
+$("photoInput").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; handlePhotoFile(f); });
 const dz = $("dropZone");
 dz.addEventListener("click", e => { if (e.target.id !== "photoInput") $("photoInput").click(); });
 dz.addEventListener("keydown", e => {
@@ -1376,26 +1502,34 @@ dz.addEventListener("drop", e => handlePhotoFile(e.dataTransfer.files[0]));
 /* MobileNet via CDN, loaded on demand with an explicit offline fallback. */
 const CAT_WORDS = ["cat","kitten","tabby","tiger cat","persian","siamese","egyptian cat","lynx","cougar","leopard","jaguar","cheetah","lion","tiger"];
 const DOG_WORDS = ["dog","puppy","retriever","terrier","spaniel","shepherd","husky","corgi","pug","chihuahua","poodle","beagle","boxer","bulldog","rottweiler","doberman","collie","setter","pointer","hound","mastiff","schnauzer","dalmatian","malamute","samoyed","pomeranian","shih","lhasa","basenji","whippet","greyhound","dachshund","pinscher","briard","kuvasz","schipperke","groenendael","malinois","affenpinscher","papillon","toy poodle","miniature poodle","standard poodle","great dane","saint bernard","bernese","newfoundland","chow","keeshond","elkhound","saluki","borzoi","vizsla","weimaraner","bloodhound","bluetick","redbone","borzoi"];
-function loadScript(src) {
+function loadScript(src, integrity) {
   return new Promise((resolve, reject) => {
     const s = document.createElement("script");
-    s.src = src; s.onload = resolve;
-    s.onerror = () => reject(new Error("failed to load " + src));
-    setTimeout(() => reject(new Error("timed out loading " + src)), 20000);
+    let done = false;
+    const finish = (fn, val) => { if (!done) { done = true; clearTimeout(timer); fn(val); } };
+    const timer = setTimeout(() => { s.remove(); finish(reject, new Error("timed out loading classifier library")); }, 20000);
+    s.src = src; s.crossOrigin = "anonymous"; s.referrerPolicy = "no-referrer";
+    if (integrity) s.integrity = integrity;
+    s.onload = () => finish(resolve);
+    s.onerror = () => { s.remove(); finish(reject, new Error("failed to load classifier library")); };
     document.head.appendChild(s);
   });
 }
 let mobileNetModel = null;
 $("classifyBtn").addEventListener("click", async () => {
-  if (!currentImg) return;
+  if (!currentImg || !currentPhoto || classifyBusy) return;
+  classifyBusy = true;
+  const photoId = currentPhoto.id, seq = ++classifySeq, imgAtStart = currentImg;
   const btn = $("classifyBtn"), notice = $("cdnNotice"), out = $("classifyResult");
   btn.disabled = true; btn.textContent = "Loading MobileNet…"; out.innerHTML = skeletonHTML(false);
   notice.classList.add("hidden");
   try {
-    if (!window.tf) await loadScript("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0");
-    if (!window.mobilenet) await loadScript("https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1");
+    if (!window.tf) await loadScript("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0", "sha384-vE8hbVJ4lezako5rlvE7bY0BVzWlFhZncPlckrqNwcUQpVtgbENTgZ8TBbnPjZre");
+    if (!window.mobilenet) await loadScript("https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1", "sha384-oBAqwJ0tv9zzKlbIZyBhhXlEvU/PMrSMqDyOHlEZVC8xWHx4yPySuS7vRikRcYFq");
     if (!mobileNetModel) mobileNetModel = await window.mobilenet.load();
-    const preds = await mobileNetModel.classify(currentImg, 5);
+    const preds = await mobileNetModel.classify(imgAtStart, 5);
+    if (seq !== classifySeq || !currentPhoto || currentPhoto.id !== photoId) return;
+    if (!Array.isArray(preds) || preds.some(x => !x || typeof x.className !== "string" || !isFiniteNum(x.probability))) throw new Error("invalid classifier output");
     let catP = 0, dogP = 0;
     const rows = preds.map(p => {
       const name = p.className.toLowerCase();
@@ -1411,24 +1545,97 @@ $("classifyBtn").addEventListener("click", async () => {
     else if (dogP >= 0.25 && dogP > catP) verdict = "Looks like a <b>dog</b> (" + (dogP*100).toFixed(0) + "% dog-like).";
     else verdict = "Not clearly cat or dog (cat-like " + (catP*100).toFixed(0) +
       "%, dog-like " + (dogP*100).toFixed(0) + "%). Try a closer photo.";
+    currentPhoto.classification = { catP, dogP, top: preds.map(x => ({ className: x.className, probability: x.probability })) };
     out.innerHTML = `<div class="notice info">${verdict}</div><h3 style="margin:10px 0 4px">Top predictions (ImageNet)</h3>${rows}
       <p class="small">General ImageNet model — labels indicative. Ran locally.</p>`;
   } catch (e) {
-    notice.textContent = "Classifier unavailable (" + e.message + "). Appeal Score still works offline.";
+    if (seq !== classifySeq) return;
+    notice.textContent = "Classifier unavailable. Appeal Score still works offline.";
     notice.classList.remove("hidden");
     out.innerHTML = "";
   } finally {
-    btn.disabled = false; btn.textContent = "Run MobileNet (~17 MB)";
+    classifyBusy = false;
+    btn.disabled = !currentPhoto; btn.textContent = "Run MobileNet (~17 MB)";
   }
 });
 
 /* ---------- 3. Need Score: model.json logistic inference ---------- */
-let MODEL = null;
+let MODEL = null, modelLoading = false, lastNeedResult = null;
+function validateModel(model) {
+  const errors = [], bad = m => { if (errors.length < 8) errors.push(m); };
+  const plain = v => v && typeof v === "object" && !Array.isArray(v);
+  if (!plain(model)) return { ok: false, errors: ["model is not an object"] };
+  if (model.version !== 2) bad("unsupported model version");
+  if (model.model_type !== "logistic_engineered_tfidf") bad("unsupported model type");
+  if (!Array.isArray(model.features) || !model.features.length || model.features.length > 1000) bad("invalid features");
+  if (!Array.isArray(model.coef) || !Array.isArray(model.features) || model.coef.length !== model.features.length) bad("features/coef dimension mismatch");
+  if (Array.isArray(model.features)) {
+    if (model.features.some(f => typeof f !== "string" || !f || f.length > 160)) bad("invalid feature name");
+    if (new Set(model.features).size !== model.features.length) bad("duplicate features");
+  }
+  if (Array.isArray(model.coef) && model.coef.some(v => !isFiniteNum(v))) bad("non-finite coefficient");
+  if (!isFiniteNum(model.intercept)) bad("non-finite intercept");
+  if (!plain(model.numeric)) bad("missing numeric scaler");
+  else for (const [k, v] of Object.entries(model.numeric))
+    if (!plain(v) || !isFiniteNum(v.mean) || !isFiniteNum(v.scale) || v.scale <= 0) bad("invalid scaler: " + k);
+  if (!plain(model.categorical)) bad("missing categorical map");
+  else for (const [k, v] of Object.entries(model.categorical)) {
+    if (!Array.isArray(v) || !v.length || v.length > 500 || v.some(x => !(Number.isInteger(x) || (typeof x === "string" && x.length <= 40)))) bad("invalid categories: " + k);
+    else if (new Set(v.map(String)).size !== v.length) bad("duplicate categories: " + k);
+  }
+  const enc = model.encoding;
+  if (!plain(enc) || !isFiniteNum(enc.global_rate) || enc.global_rate < 0 || enc.global_rate > 1) bad("invalid target encoding");
+  for (const part of ["te", "logfreq"]) {
+    if (!plain(enc && enc[part])) { bad("missing encoding." + part); continue; }
+    for (const [cat, vals] of Object.entries(enc[part])) {
+      if (!plain(vals) || Object.values(vals).some(v => !isFiniteNum(v))) bad("non-finite encoding." + part + "." + cat);
+      if (part === "te" && plain(vals) && Object.values(vals).some(v => v < 0 || v > 1)) bad("target encoding out of range: " + cat);
+    }
+  }
+  const tm = model.text_model;
+  if (!plain(tm) || !plain(tm.vocab) || !Array.isArray(tm.idf) || !Array.isArray(tm.coef)) bad("missing TF-IDF model");
+  else {
+    const idx = Object.values(tm.vocab), n = idx.length;
+    if (!n || n > 20000 || tm.idf.length !== n || tm.coef.length !== n) bad("TF-IDF dimension mismatch");
+    if (idx.some(i => !Number.isInteger(i) || i < 0 || i >= n) || new Set(idx).size !== n) bad("TF-IDF vocabulary indices invalid");
+    if (tm.idf.some(v => !isFiniteNum(v) || v < 0) || tm.coef.some(v => !isFiniteNum(v))) bad("non-finite TF-IDF parameter");
+    if (!isFiniteNum(tm.scale) || tm.scale <= 0 || tm.sublinear_tf !== true || tm.norm !== "l2" ||
+        !Array.isArray(tm.ngram_range) || tm.ngram_range[0] !== 1 || tm.ngram_range[1] !== 2) bad("unsupported TF-IDF settings");
+  }
+  const cal = model.calibration;
+  if (!plain(cal)) bad("missing calibration");
+  else if (cal.method === "platt") { if (!isFiniteNum(cal.a) || cal.a <= 0 || !isFiniteNum(cal.b)) bad("invalid Platt calibration"); }
+  else if (cal.method === "isotonic") {
+    if (!Array.isArray(cal.x) || !Array.isArray(cal.y) || cal.x.length !== cal.y.length || !cal.x.length ||
+        cal.x.some((v, i) => !isFiniteNum(v) || v < 0 || v > 1 || (i && v < cal.x[i - 1])) ||
+        cal.y.some((v, i) => !isFiniteNum(v) || v < 0 || v > 1 || (i && v < cal.y[i - 1]))) bad("invalid isotonic calibration");
+  } else if (cal.method !== "none") bad("unsupported calibration");
+  if (Array.isArray(model.features) && plain(model.numeric) && plain(model.categorical)) {
+for (const feat of model.features) {
+if (typeof feat !== "string") continue;
+if (feat.includes("=")) {
+const parts = feat.split("=");
+if (parts.length !== 2 || !parts[0] || !parts[1]) { bad("invalid one-hot feature: " + feat); continue; }
+const cats = model.categorical[parts[0]];
+if (!Array.isArray(cats) || !cats.map(String).includes(parts[1])) bad("one-hot not in categorical map: " + feat);
+} else if (!Object.hasOwn(model.numeric, feat)) bad("numeric feature missing scaler: " + feat);
+}
+for (const key of Object.keys(model.numeric)) if (!model.features.includes(key)) bad("scaler without feature: " + key);
+if (!Array.isArray(model.categorical.Breed1) || !model.categorical.Breed1.length ||
+!Array.isArray(model.categorical.State) || !model.categorical.State.length) bad("missing Breed1/State categories");
+const labels = enc && enc.labels;
+if (labels != null && (!plain(labels) || Object.values(labels).some(v => !plain(v) ||
+Object.values(v).some(x => typeof x !== "string" || x.length > 120)))) bad("invalid encoding labels");
+}
+if (model.metrics != null && (!plain(model.metrics) ||
+      Object.values(model.metrics).some(v => !(isFiniteNum(v) || (typeof v === "string" && v.length <= 120))))) bad("invalid metrics");
+  return { ok: errors.length === 0, errors };
+}
 function setModel(model, sourceLabel) {
-  if (!model || !Array.isArray(model.features) || !Array.isArray(model.coef) ||
-      model.features.length !== model.coef.length || typeof model.intercept !== "number") {
+  const check = validateModel(model);
+  if (!check.ok) {
     $("modelNotice").className = "notice err";
-    $("modelNotice").innerHTML = "<b>model.json not loaded — demo form only.</b> Unexpected format; no score shown.";
+    $("modelNotice").innerHTML = "<b>Model rejected — no score shown.</b> " + esc(check.errors.join("; ")) + ". Retry or load a valid model.json.";
     MODEL = null; $("needBtn").disabled = true; $("modelMetrics").innerHTML = "";
     return;
   }
@@ -1440,7 +1647,8 @@ function setModel(model, sourceLabel) {
   const calInfo = model.calibration && model.calibration.method && model.calibration.method !== "none"
     ? ", " + model.calibration.method + "-calibrated" : "";
   $("modelNotice").innerHTML = "Model loaded (" + esc(sourceLabel) + ") — " +
-    model.features.length + " features" + textInfo + calInfo + ". ROC-AUC 0.707.";
+    model.features.length + " features" + textInfo + calInfo +
+(isFiniteNum(model.metrics && model.metrics.auc) ? ". ROC-AUC " + model.metrics.auc.toFixed(3) + " (model-reported)." : ". ROC-AUC not reported.");
   // Populate breed/state selects from the model's kept categories (+ labels if any).
   const labels = (model.encoding && model.encoding.labels) || {};
   [["fBreed1", "Breed1"], ["fState", "State"]].forEach(([elId, cat]) => {
@@ -1461,21 +1669,30 @@ function setModel(model, sourceLabel) {
     : '<p class="small">No metrics in model.json.</p>';
 }
 async function tryFetchModel() {
+  if (modelLoading) return;
+  modelLoading = true; $("modelRetryBtn").disabled = true;
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 15000);
   try {
-    const r = await fetch("model.json");
+    const r = await fetch("model.json", { signal: ctl.signal, credentials: "same-origin" });
     if (!r.ok) throw new Error("HTTP " + r.status);
-    setModel(await r.json(), "./model.json");
+    const text = await r.text();
+    if (text.length > 2000000) throw new Error("model file too large");
+    setModel(JSON.parse(text), "./model.json");
   } catch (e) {
     MODEL = null; $("needBtn").disabled = true;
     $("modelNotice").className = "notice warn";
-    $("modelNotice").innerHTML = "<b>model.json not loaded — demo form only.</b> No score invented. Load it manually below.";
-  }
+    $("modelNotice").innerHTML = "<b>model.json not loaded — no score invented.</b> Check connection, retry, or load it manually.";
+  } finally { clearTimeout(timer); modelLoading = false; $("modelRetryBtn").disabled = false; }
 }
+$("modelRetryBtn").addEventListener("click", tryFetchModel);
 tryFetchModel();
 $("modelFile").addEventListener("change", async e => {
-  const f = e.target.files[0]; if (!f) return;
+  const f = e.target.files[0]; e.target.value = ""; if (!f || modelLoading) return;
+  if (f.size > 2000000) { setModel(null, f.name); return; }
+  modelLoading = true;
   try { setModel(JSON.parse(await f.text()), f.name); }
-  catch (err) { setModel(null, f.name + " (invalid JSON: " + err.message + ")"); }
+  catch (err) { setModel(null, f.name); }
+  finally { modelLoading = false; }
 });
 $("fDesc").addEventListener("input", () => { $("descLen").textContent = $("fDesc").value.length; });
 
@@ -1515,10 +1732,10 @@ function formRawValues(model) {
   const photoSqrt = Math.sqrt(Math.max(photo, 0)), descWordsLog = Math.log1p(nWords);
   const sterYes = v("fSterilized") === 1 ? 1 : 0;
   const enc = (model && model.encoding) || {};
-  const teOf = (cat, val) => (enc.te && enc.te[cat] && val in enc.te[cat])
-    ? enc.te[cat][val] : (enc.global_rate ?? 0.5);
-  const lfOf = (cat, val) => (enc.logfreq && enc.logfreq[cat] && val in enc.logfreq[cat])
-    ? enc.logfreq[cat][val] : 0;
+  const teOf = (cat, val) => (enc.te && enc.te[cat] && Object.hasOwn(enc.te[cat], val))
+? enc.te[cat][val] : (enc.global_rate ?? 0.5);
+  const lfOf = (cat, val) => (enc.logfreq && enc.logfreq[cat] && Object.hasOwn(enc.logfreq[cat], val))
+? enc.logfreq[cat][val] : 0;
   const raw = {
     Type: type, Age: age, Gender: v("fGender"),
     Vaccinated: med[0], Dewormed: med[1], Sterilized: med[2],
@@ -1560,6 +1777,9 @@ function formRawValues(model) {
   return raw;
 }
 function predictNeed(model, raw, descText) {
+  const check = validateModel(model);
+  if (!check.ok) throw new Error("invalid model: " + check.errors.join("; "));
+  if (!raw || typeof raw !== "object" || typeof descText !== "string" || descText.length > 5000) throw new Error("invalid model input");
   const numeric = model.numeric || {};
   let z = model.intercept;
   const contribs = [];
@@ -1574,6 +1794,7 @@ function predictNeed(model, raw, descText) {
     } else {
       x = Number(raw[feat] ?? 0);                   // plain numeric feature
     }
+    if (!Number.isFinite(x)) throw new Error("non-finite feature: " + feat);
     const c = model.coef[i] * x;
     z += c;
     contribs.push({ feat, x, coef: model.coef[i], contrib: c });
@@ -1584,9 +1805,9 @@ function predictNeed(model, raw, descText) {
     const tokens = descText.toLowerCase().match(/[a-z][a-z']+/g) || [];
     const terms = [...tokens];
     for (let i = 0; i + 1 < tokens.length; i++) terms.push(tokens[i] + " " + tokens[i + 1]);
-    const counts = {};
-    for (const t of terms) if (t in tm.vocab) counts[t] = (counts[t] || 0) + 1;
-    const vals = {};
+    const counts = Object.create(null);
+    for (const t of terms) if (Object.hasOwn(tm.vocab, t)) counts[t] = (counts[t] || 0) + 1;
+    const vals = Object.create(null);
     let normSq = 0;
     for (const [t, c] of Object.entries(counts)) {
       const i = tm.vocab[t];
@@ -1601,6 +1822,7 @@ function predictNeed(model, raw, descText) {
       contribs.push({ feat: "text:" + t, x: val / norm, coef: tm.scale * tm.coef[i], contrib: c });
     }
   }
+  if (!Number.isFinite(z)) throw new Error("non-finite model score");
   const rawProb = 1 / (1 + Math.exp(-z));
   let prob = rawProb;
   const cal = model.calibration || {};
@@ -1618,19 +1840,26 @@ function predictNeed(model, raw, descText) {
       prob = cal.y[i - 1] + t * (cal.y[i] - cal.y[i - 1]);
     }
   }
+  if (![prob, rawProb].every(v => Number.isFinite(v) && v >= 0 && v <= 1)) throw new Error("invalid probability");
   return { prob, rawProb, z, contribs };
 }
 $("needForm").addEventListener("submit", e => {
   e.preventDefault();
-  if (!checkNum("fAge", 0, 240, "Age") || !checkNum("fPhotoAmt", 0, 30, "Number of photos") ||
-      !checkNum("fFee", 0, 100000, "Adoption fee") || !checkNum("fQuantity", 1, 20, "Quantity") ||
-      !checkNum("fVideoAmt", 0, 10, "Number of videos")) return;
+  if (!checkNum("fAge", 0, 240, "Age", true) || !checkNum("fPhotoAmt", 0, 30, "Number of photos", true) ||
+      !checkNum("fFee", 0, 100000, "Adoption fee") || !checkNum("fQuantity", 1, 20, "Quantity", true) ||
+      !checkNum("fVideoAmt", 0, 10, "Number of videos", true)) return;
   const out = $("needResult");
   if (!MODEL) {
     out.innerHTML = '<div class="notice warn"><b>No model — no score.</b></div>';
     return;
   }
-  const { prob, rawProb, contribs } = predictNeed(MODEL, formRawValues(MODEL), $("fDesc").value);
+  let result;
+  try { result = predictNeed(MODEL, formRawValues(MODEL), $("fDesc").value); }
+  catch (e) { out.innerHTML = '<div class="notice err" role="alert">Model calculation failed safely — no score shown.</div>'; return; }
+  const { prob, contribs } = result;
+  lastNeedResult = { prob, level: needLevelFromProb(prob), name: $("fName").value.trim(),
+    species: $("fType").value === "2" ? "cat" : "dog", ageMonths: Number($("fAge").value) || 0,
+    at: new Date().toISOString() };
   out.innerHTML = skeletonHTML(true);
   setTimeout(() => { renderNeedResult(prob, contribs); }, FX_DELAY);
 });
@@ -1650,13 +1879,18 @@ function renderNeedResult(prob, contribs) {
       <b>${c.contrib >= 0 ? "+" : ""}${c.contrib.toFixed(3)}</b></div>`).join("") +
     `<p class="small">Positive contributions push risk up, negative push it down. This is a statistical
      estimate to prioritise help (featuring, photo makeover, sponsor funds) — not a judgement of the pet.
-     <button class="secondary" id="useNeedInCopy" type="button" style="padding:6px 14px">Use “${level[0]}” in copy generator ↓</button></p>`;
+     <button class="secondary" id="useNeedInCopy" type="button" style="padding:6px 14px">Use “${level[0]}” in copy generator ↓</button>
+     <button class="secondary" id="saveNeedPet" type="button" style="padding:6px 14px">Save to local pets</button></p>`;
   requestAnimationFrame(() => { const m = $("needMeter"); if (m) m.style.transform = "scaleX(" + prob + ")"; });
+  const saveBtn = $("saveNeedPet");
+  if (saveBtn) saveBtn.addEventListener("click", () => { if (window.__saveNeedToPet) window.__saveNeedToPet(lastNeedResult); });
   $("useNeedInCopy").addEventListener("click", () => {
     $("cNeed").value = level[0];
-    $("cSpecies").value = $("fType").value === "2" ? "cat" : "dog";
-    $("cAge").value = $("fAge").value;
-    showPage("copy");
+$("cSpecies").value = $("fType").value === "2" ? "cat" : "dog";
+$("cAge").value = $("fAge").value;
+if ($("fName").value.trim()) $("cName").value = $("fName").value.trim();
+if (!copyDirty) generateCopy();
+showPage("copy");
   });
   out.classList.remove("fade-in"); void out.offsetWidth; out.classList.add("fade-in");
 }
@@ -1664,152 +1898,359 @@ function renderNeedResult(prob, contribs) {
 /* ---------- 4. Sponsor Match: demo pets + real matching math ---------- */
 const TRAITS = ["cuddly","calm","playful","gentle","independent","energetic"];
 const NEED_WEIGHT = { High: 1, Elevated: 0.75, Moderate: 0.5, Lower: 0.25 };
-const DEMO_PETS = [
-  { name:"Mimi", species:"cat", ageMonths:14, traits:["calm","cuddly","gentle"], need:"High",     goal:350, use:"vet",  blurb:"Quiet lap cat, long overlooked." },
-  { name:"Kopi", species:"dog", ageMonths:30, traits:["playful","energetic","gentle"], need:"High", goal:500, use:"food", blurb:"Big-hearted kampung dog." },
-  { name:"Oyen", species:"cat", ageMonths:5,  traits:["playful","cuddly"], need:"Moderate", goal:180, use:"food", blurb:"Ginger kitten, vaccinated." },
-  { name:"Bella", species:"dog", ageMonths:48, traits:["calm","gentle","independent"], need:"Elevated", goal:420, use:"vet", blurb:"Senior, needs a dental check." },
-  { name:"Luna", species:"cat", ageMonths:9,  traits:["independent","calm"], need:"Elevated", goal:240, use:"food", blurb:"Shy, then devoted." },
-  { name:"Rocky", species:"dog", ageMonths:18, traits:["energetic","playful"], need:"Moderate", goal:300, use:"food", blurb:"Loves fetch and people." }
+const DEMO_SEED = [
+  { id:"demo-mimi", name:"Mimi", species:"cat", ageMonths:14, traits:["calm","cuddly","gentle"], need:"High", needProb:null, goal:350, use:"vet", status:"available", source:"demo", photo:null, blurb:"Quiet lap cat, long overlooked." },
+  { id:"demo-kopi", name:"Kopi", species:"dog", ageMonths:30, traits:["playful","energetic","gentle"], need:"High", needProb:null, goal:500, use:"food", status:"available", source:"demo", photo:null, blurb:"Big-hearted kampung dog." },
+  { id:"demo-oyen", name:"Oyen", species:"cat", ageMonths:5, traits:["playful","cuddly"], need:"Moderate", needProb:null, goal:180, use:"food", status:"available", source:"demo", photo:null, blurb:"Ginger kitten, vaccinated." },
+  { id:"demo-bella", name:"Bella", species:"dog", ageMonths:48, traits:["calm","gentle","independent"], need:"Elevated", needProb:null, goal:420, use:"vet", status:"available", source:"demo", photo:null, blurb:"Senior, needs a dental check." },
+  { id:"demo-luna", name:"Luna", species:"cat", ageMonths:9, traits:["independent","calm"], need:"Elevated", needProb:null, goal:240, use:"food", status:"available", source:"demo", photo:null, blurb:"Shy, then devoted." },
+  { id:"demo-rocky", name:"Rocky", species:"dog", ageMonths:18, traits:["energetic","playful"], need:"Moderate", needProb:null, goal:300, use:"food", status:"available", source:"demo", photo:null, blurb:"Loves fetch and people." }
 ];
+const PET_STORE_KEY = "pawboost-pets-v1";
+const PET_STATUSES = ["available", "featured", "paused", "adopted"];
+let lastSavedPetId = null, pendingPhotoStats = null;
+function cleanText(v, max) { return typeof v === "string" ? v.trim().slice(0, max) : ""; }
+function sanitizePet(raw, fallbackSource) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const name = cleanText(raw.name, 60); if (!name) return null;
+  const species = raw.species === "dog" ? "dog" : raw.species === "cat" ? "cat" : null; if (!species) return null;
+  const ageMonths = Number(raw.ageMonths), goal = Number(raw.goal);
+  if (!Number.isFinite(ageMonths) || ageMonths < 0 || ageMonths > 240) return null;
+  if (!Number.isFinite(goal) || goal < 0 || goal > 100000) return null;
+  const idRaw = cleanText(raw.id, 80);
+  const id = /^[A-Za-z0-9_-]{1,80}$/.test(idRaw) ? idRaw :
+    "pet-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 9);
+  const need = ["High", "Elevated", "Moderate", "Lower"].includes(raw.need) ? raw.need : "Moderate";
+  const needProb = isFiniteNum(raw.needProb) && raw.needProb >= 0 && raw.needProb <= 1 ? raw.needProb : null;
+  let photo = null;
+  if (raw.photo && typeof raw.photo === "object" && isFiniteNum(raw.photo.appeal))
+    photo = { appeal: clamp(Math.round(raw.photo.appeal), 0, 100),
+              brightness: isFiniteNum(raw.photo.brightness) ? raw.photo.brightness : null,
+              sharpness: isFiniteNum(raw.photo.sharpness) ? raw.photo.sharpness : null,
+              subjectPct: isFiniteNum(raw.photo.subjectPct) ? raw.photo.subjectPct : null,
+              at: cleanText(raw.photo.at, 40) || null };
+  return { id, name, species, ageMonths: Math.round(ageMonths),
+    traits: [...new Set((Array.isArray(raw.traits) ? raw.traits : []).filter(t => TRAITS.includes(t)))],
+    need, needProb, goal: Math.round(goal), use: ["food", "vet", "food and vet care"].includes(raw.use) ? raw.use : "food",
+    status: PET_STATUSES.includes(raw.status) ? raw.status : "available",
+    source: ["demo", "local", "imported"].includes(raw.source) ? raw.source : (fallbackSource || "local"),
+    photo, blurb: cleanText(raw.blurb, 240) };
+}
+function sanitizePets(list, fallbackSource) {
+  if (!Array.isArray(list) || list.length > 200) return null;
+  const seen = new Set(), out = [];
+  for (const raw of list) {
+    const pet = sanitizePet(raw, fallbackSource);
+    if (!pet || seen.has(pet.id)) continue;
+    seen.add(pet.id); out.push(pet);
+  }
+  return out;
+}
+function loadPets() {
+  const saved = safeStore.get(PET_STORE_KEY);
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      const list = sanitizePets(parsed && parsed.pets, "local");
+      if (list) return list;
+    } catch (e) { /* corrupted local data falls back to labelled demo seed */ }
+  }
+  return DEMO_SEED.map(pet => ({ ...pet, traits: [...pet.traits] }));
+}
+let PETS = loadPets();
+function petDataSay(en, zh) { const el = $("petDataStatus"); if (el) el.textContent = isZh() ? zh : en; }
+function savePets() {
+  const ok = safeStore.set(PET_STORE_KEY, JSON.stringify({ version: 1, pets: PETS }));
+  if (!ok) petDataSay("Storage unavailable/full — changes kept for this session only.", "存储不可用或已满——修改仅保留本次会话。");
+  return ok;
+}
+function syncPets(message) {
+  savePets(); rankPets(true); renderShelter();
+  if (message) petDataSay(message[0], message[1]);
+}
 function cosine(a, b) {
   let dot = 0, na = 0, nb = 0;
   for (let i = 0; i < a.length; i++) { dot += a[i]*b[i]; na += a[i]*a[i]; nb += b[i]*b[i]; }
   return (na && nb) ? dot / (Math.sqrt(na) * Math.sqrt(nb)) : 0;
 }
 function scorePet(pet, pref) {
+  const noTrait = !pref.trait || pref.trait === "any";
   const userVec = TRAITS.map(t => t === pref.trait ? 1 : 0);
   const petVec = TRAITS.map(t => pet.traits.includes(t) ? 1 : 0);
-  const traitCos = cosine(userVec, petVec);
+  const traitCos = noTrait ? 0.7 : cosine(userVec, petVec);
   const speciesFit = pref.species === "any" ? 0.7 : (pet.species === pref.species ? 1 : 0);
-  const budgetFit = pref.budget <= 0 ? 0 : (pet.goal <= pref.budget ? 1 : pref.budget / pet.goal);
-  const needFit = NEED_WEIGHT[pet.need];
+  const budget = Math.max(0, Number(pref.budget) || 0), goal = Math.max(0, Number(pet.goal) || 0);
+  const budgetFit = goal === 0 ? 1 : budget === 0 ? 0 : goal <= budget ? 1 : budget / goal;
+  const needFit = isFiniteNum(pet.needProb) ? pet.needProb : (NEED_WEIGHT[pet.need] ?? 0.5);
   const total = 0.40*traitCos + 0.25*speciesFit + 0.20*budgetFit + 0.15*needFit;
-  const reasons = [];
-  if (pet.traits.includes(pref.trait)) reasons.push("has your chosen trait “" + pref.trait + "” (trait cosine " + traitCos.toFixed(2) + ")");
-  else reasons.push("doesn't list “" + pref.trait + "” (trait cosine 0)");
-  reasons.push(pref.species === "any" ? "species: no preference set"
-    : pet.species === pref.species ? "matches your species preference" : "different species from your preference");
-  reasons.push(pet.goal <= pref.budget ? "demo goal RM" + pet.goal + " fits your RM" + pref.budget + " budget"
-    : "demo goal RM" + pet.goal + " is above your RM" + pref.budget + " budget (partial credit)");
-  reasons.push("need level " + pet.need + " — higher need is boosted so help reaches long-waiting pets first");
+  const reasons = isZh() ? [
+    noTrait ? "性格：无偏好（中性 0.70）" : pet.traits.includes(pref.trait) ? "有你选的性格「" + pref.trait + "」（余弦 " + traitCos.toFixed(2) + "）" : "未列出「" + pref.trait + "」（余弦 0）",
+    pref.species === "any" ? "物种：无偏好（中性 0.70）" : pet.species === pref.species ? "符合物种偏好" : "与物种偏好不同",
+    goal === 0 ? "目标 RM0，预算契合满分" : budget === 0 ? "预算 RM0，预算契合 0" : goal <= budget ? "目标 RM" + goal + " 在预算 RM" + budget + " 内" : "目标 RM" + goal + " 高于预算 RM" + budget + "（部分分）",
+    "需求 " + pet.need + (isFiniteNum(pet.needProb) ? "（" + (pet.needProb*100).toFixed(1) + "%）" : "") + "，高需求优先"
+  ] : [
+    noTrait ? "trait: no preference (neutral 0.70)" : pet.traits.includes(pref.trait) ? "has your chosen trait “" + pref.trait + "” (cosine " + traitCos.toFixed(2) + ")" : "doesn't list “" + pref.trait + "” (cosine 0)",
+    pref.species === "any" ? "species: no preference (neutral 0.70)" : pet.species === pref.species ? "matches your species preference" : "different species from your preference",
+    goal === 0 ? "goal RM0 fits any budget" : budget === 0 ? "budget RM0 gives no budget fit" : goal <= budget ? "goal RM" + goal + " fits your RM" + budget + " budget" : "goal RM" + goal + " is above your RM" + budget + " budget (partial credit)",
+    "need " + pet.need + (isFiniteNum(pet.needProb) ? " (" + (pet.needProb*100).toFixed(1) + "%)" : "") + " — higher need is boosted"
+  ];
   return { total, traitCos, speciesFit, budgetFit, needFit, reasons };
 }
 function needClass(n) { return n === "High" ? "need-high" : n === "Elevated" ? "need-elev" : "need-mod"; }
+function sourceLabel(p) { return p.source === "demo" ? "DEMO SAMPLE" : p.source === "imported" ? "IMPORTED" : "LOCAL"; }
 function renderPets(ranked) {
+  if (!ranked.length) {
+    $("petGrid").innerHTML = '<div class="card"><h3>No pets to match</h3><p class="small">Add a local pet above or reset the demo pets. Adopted pets are excluded from matching.</p></div>';
+    lastRanked = []; deckQueue = []; renderDeck(); return;
+  }
   $("petGrid").innerHTML = ranked.map((r, idx) => {
     const p = r.pet;
-    return `<div class="swipe-wrap" data-swipe="${esc(p.name)}"><div class="swipe-del">Hide ✕</div><div class="card pet-card">
+    return `<div class="swipe-wrap" data-swipe="${esc(p.id)}"><div class="swipe-del">Hide ✕</div><div class="card pet-card">
       <div style="display:flex;justify-content:space-between;align-items:start">
-        <span class="pet-emoji"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-paw"/></svg></span><span class="badge demo">DEMO SAMPLE</span></div>
-      <h3 style="margin:0">#${idx+1} ${esc(p.name)} <span class="small">· ${p.species} · ${p.ageMonths} months</span></h3>
-      <div class="tags">${p.traits.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
-      <p class="small" style="margin:0">${esc(p.blurb)}</p>
-      <div class="stat"><span>Need level</span><b class="${needClass(p.need)}">${p.need}</b></div>
-      <div class="stat"><span>Demo goal</span><b>RM${p.goal} · ${p.use === "vet" ? "vet care" : "food"}</b></div>
-      <div><span class="match-score">${Math.round(r.score.total*100)}%</span> <span class="small">match</span></div>
+        <span class="pet-emoji"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-paw"/></svg></span><span class="badge demo">${sourceLabel(p)}</span></div>
+      <h3 style="margin:0">#${idx+1} ${esc(p.name)} <span class="small">· ${esc(p.species)} · ${p.ageMonths} months · ${esc(p.status)}</span></h3>
+      <div class="tags">${p.traits.map(t => `<span class="tag">${esc(t)}</span>`).join("") || '<span class="tag">traits not set</span>'}</div>
+      <p class="small" style="margin:0">${esc(p.blurb || "No description yet.")}</p>
+      <div class="stat"><span>Need level</span><b class="${needClass(p.need)}">${esc(p.need)}${isFiniteNum(p.needProb) ? " · " + (p.needProb*100).toFixed(1) + "%" : ""}</b></div>
+      <div class="stat"><span>${p.source === "demo" ? "Demo goal" : "Goal"}</span><b>RM${p.goal} · ${p.use === "vet" ? "vet care" : esc(p.use)}</b></div>
+      ${p.photo ? `<div class="stat"><span>Photo Appeal</span><b>${p.photo.appeal} / 100</b></div>` : ""}
+      <div><span class="match-score">${Math.round(r.score.total*100)}%</span> <span class="small">match fit (not adoption probability)</span></div>
       <ul class="tips small" style="margin:0">${r.score.reasons.map(x => "<li>" + esc(x) + "</li>").join("")}</ul>
       <div class="row">
-        <button data-donate="${esc(p.name)}">Sponsor ${esc(p.name)} (demo)</button>
-        <button class="secondary" data-copy="${esc(p.name)}">Write copy</button>
+        <button data-donate="${esc(p.id)}">Sponsor ${esc(p.name)} (demo)</button>
+        <button class="secondary" data-copy="${esc(p.id)}">Write copy</button>
+        <button class="secondary" data-hide="${esc(p.id)}">Hide</button>
       </div></div></div>`;
   }).join("");
-  document.querySelectorAll("[data-swipe]").forEach(w => attachSwipeHide(w, w.dataset.swipe));
+  document.querySelectorAll("[data-swipe]").forEach(w => {
+    const pet = PETS.find(x => x.id === w.dataset.swipe);
+    attachSwipeHide(w, pet ? pet.name : "pet", hidden => {
+if (!pet) return;
+if (hidden) { hiddenPetIds.add(pet.id); deckQueue = deckQueue.filter(r => r.pet.id !== pet.id); renderDeck(); }
+else { hiddenPetIds.delete(pet.id); rankPets(true); }
+});
+  });
   if (!REDUCED) { const wraps = [...document.querySelectorAll("[data-swipe]")];
     wraps.forEach(w => { w.dataset.rv = "1"; w.classList.add("rv"); });
     void $("petGrid").offsetWidth; rvPlay(wraps); }
   lastRanked = ranked; deckQueue = [...ranked]; renderDeck();
   document.querySelectorAll("[data-donate]").forEach(b => b.addEventListener("click", () => {
     const n = $("donateNotice");
-    n.innerHTML = "<b>Demo only — no payment taken.</b> Real sponsorship would go <b>directly to the shelter</b> via a licensed provider.";
-    n.classList.remove("hidden");
-    n.scrollIntoView({ behavior: "smooth", block: "center" });
+    n.innerHTML = "<b>Demo only — no payment taken.</b> Real sponsorship would need a licensed provider and shelter confirmation.";
+    n.classList.remove("hidden"); n.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" });
   }));
   document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => {
-    const p = DEMO_PETS.find(x => x.name === b.dataset.copy);
-    if (!p) return;
+    const p = PETS.find(x => x.id === b.dataset.copy); if (!p) return;
     $("cName").value = p.name; $("cSpecies").value = p.species; $("cAge").value = p.ageMonths;
     $("cTrait").value = p.traits.join(", "); $("cNeed").value = p.need;
     $("cGoal").value = p.goal; $("cUse").value = p.use;
-    generateCopy();
-    showPage("copy");
+    copyDirty = false; generateCopy(); showPage("copy");
+  }));
+  document.querySelectorAll("[data-hide]").forEach(b => b.addEventListener("click", () => {
+    const pet = PETS.find(x => x.id === b.dataset.hide);
+if (!pet) return;
+hiddenPetIds.add(pet.id); rankPets(true);
+showUndo(pet.name, () => { hiddenPetIds.delete(pet.id); rankPets(true); });
   }));
 }
-function rankPets(instant) {
-  if (!checkNum("pBudget", 0, 100000, "Budget")) return;
-  const pref = { species: $("pSpecies").value, trait: $("pTrait").value,
-                 budget: Math.max(0, Number($("pBudget").value) || 0) };
-  const ranked = DEMO_PETS.map(pet => ({ pet, score: scorePet(pet, pref) }))
-                          .sort((a, b) => ($("urgentFirst") && $("urgentFirst").checked)
-      ? (NEED_WEIGHT[b.pet.need] - NEED_WEIGHT[a.pet.need] || b.score.total - a.score.total)
-      : b.score.total - a.score.total);
-  if (instant || REDUCED) { renderPets(ranked); return; }
-  $("petGrid").innerHTML = [0,1,2].map(() =>
-    '<div class="card">' + skeletonHTML(true) + "</div>").join("");
-  setTimeout(() => { renderPets(ranked); $("petGrid").classList.add("fade-in"); }, FX_DELAY);
+function rankPets(instant, silent) {
+const seq = ++rankSeq;
+const budgetEl = $("pBudget"), budget = Number(budgetEl.value);
+if (!Number.isFinite(budget) || budget < 0 || budget > 100000) {
+if (!silent) checkNum("pBudget", 0, 100000, "Budget");
+return;
+}
+clearError("pBudget");
+const pref = { species: $("pSpecies").value, trait: $("pTrait").value, budget };
+const urgent = $("urgentFirst") && $("urgentFirst").checked;
+const ranked = PETS.filter(pet => pet.status !== "adopted" && pet.status !== "paused" && !hiddenPetIds.has(pet.id))
+.map(pet => ({ pet, score: scorePet(pet, pref) }))
+.sort((a, b) => {
+const primary = urgent ? (b.score.needFit - a.score.needFit || b.score.total - a.score.total)
+: (b.score.total - a.score.total || b.score.needFit - a.score.needFit);
+return primary || a.pet.name.localeCompare(b.pet.name) || a.pet.id.localeCompare(b.pet.id);
+});
+if (instant || REDUCED) { renderPets(ranked); return; }
+$("petGrid").innerHTML = [0,1,2].map(() => '<div class="card">' + skeletonHTML(true) + "</div>").join("");
+setTimeout(() => { if (seq !== rankSeq) return; renderPets(ranked); $("petGrid").classList.add("fade-in"); }, FX_DELAY);
 }
 $("matchBtn").addEventListener("click", () => rankPets(false));
 $("urgentFirst").addEventListener("change", () => rankPets(true));
-rankPets(true); // initial ranking with default preferences
-
 function renderShelter() {
-$("shelterRows").innerHTML = [...DEMO_PETS]
-  .sort((a, b) => NEED_WEIGHT[b.need] - NEED_WEIGHT[a.need] || b.goal - a.goal)
-  .map((p, i) => `<tr><td><b>#${i+1}</b></td><td><svg class="ic-svg td-paw" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-paw"/></svg> ${esc(p.name)} <span class="small">(${p.species}, ${p.ageMonths} mo)</span></td>
-    <td class="${needClass(p.need)}">${p.need}</td><td>RM${p.goal} (demo)</td>
-    <td>${p.use === "vet" ? "Vet care" : "Food"}</td>
-    <td class="small">${p.need === "High" ? "Feature first + photo makeover + sponsor push"
-      : p.need === "Elevated" ? "Feature this week + refresh photos"
-      : "Keep listed; re-check need score monthly"}</td></tr>`).join("");
+  const statusRank = { featured: 0, available: 1, paused: 2, adopted: 3 };
+  const rows = [...PETS].sort((a, b) =>
+((a.status === "adopted") - (b.status === "adopted")) ||
+((isFiniteNum(b.needProb) ? b.needProb : NEED_WEIGHT[b.need]) -
+(isFiniteNum(a.needProb) ? a.needProb : NEED_WEIGHT[a.need])) ||
+(statusRank[a.status] - statusRank[b.status]) ||
+b.goal - a.goal || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+  $("shelterRows").innerHTML = rows.length ? rows.map((p, i) => `<tr>
+    <td><b>#${i+1}</b></td>
+    <td><svg class="ic-svg td-paw" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-paw"/></svg> ${esc(p.name)}
+      <span class="small">(${esc(p.species)}, ${p.ageMonths} mo · ${sourceLabel(p)})</span></td>
+    <td class="${needClass(p.need)}">${esc(p.need)}${isFiniteNum(p.needProb) ? " " + (p.needProb*100).toFixed(1) + "%" : ""}</td>
+    <td>RM${p.goal}${p.source === "demo" ? " (demo)" : ""}</td>
+    <td>${p.use === "vet" ? "Vet care" : esc(p.use)}</td>
+    <td><label class="sr-only" for="status-${esc(p.id)}">Status for ${esc(p.name)}</label>
+      <select class="status-select" id="status-${esc(p.id)}" data-status="${esc(p.id)}">
+      ${PET_STATUSES.map(st => `<option value="${st}"${st === p.status ? " selected" : ""}>${st}</option>`).join("")}</select></td>
+    <td class="small">${p.status === "adopted" ? "Adopted — excluded from matching" :
+      p.need === "High" ? "Feature first + photo makeover + sponsor push" :
+      p.need === "Elevated" ? "Feature this week + refresh photos" : "Keep listed; re-check need score monthly"}</td>
+    <td><button class="secondary mini-btn" type="button" data-delete-pet="${esc(p.id)}">Delete</button></td></tr>`).join("")
+    : '<tr><td colspan="8">No local pets yet. Add one above or reset demo pets.</td></tr>';
+  document.querySelectorAll("[data-status]").forEach(sel => sel.addEventListener("change", () => {
+    const pet = PETS.find(x => x.id === sel.dataset.status); if (!pet) return;
+    pet.status = PET_STATUSES.includes(sel.value) ? sel.value : "available";
+    syncPets(["Status updated locally.", "状态已在本设备更新。"]);
+  }));
+  document.querySelectorAll("[data-delete-pet]").forEach(btn => btn.addEventListener("click", () => {
+    const idx = PETS.findIndex(x => x.id === btn.dataset.deletePet); if (idx < 0) return;
+    const [removed] = PETS.splice(idx, 1);
+    syncPets(["Deleted locally. Undo available briefly.", "已在本设备删除，可短暂撤销。"]);
+    showUndo(removed.name, () => { PETS.splice(Math.min(idx, PETS.length), 0, removed); syncPets(); });
+  }));
 }
+/* Local data actions + cross-page hooks (Need/Photo -> same pet record). */
+$("addPetBtn").addEventListener("click", () => {
+  if (!checkText("newPetName", "Pet name") || !checkNum("newPetGoal", 0, 100000, "Goal", true)) return;
+  const pet = sanitizePet({ name: $("newPetName").value, species: $("newPetSpecies").value,
+    ageMonths: 12, traits: [], need: "Moderate", goal: Number($("newPetGoal").value),
+    use: "food", status: "available", source: "local", blurb: "Added locally — edit via import/export JSON." }, "local");
+  if (!pet) { petDataSay("Could not add that pet.", "无法添加这只宠物。"); return; }
+  PETS.push(pet); lastSavedPetId = pet.id; $("newPetName").value = "";
+  syncPets(["Local pet added.", "本地宠物已添加。"]);
+});
+$("exportPetsBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), pets: PETS }, null, 2)],
+    { type: "application/json" });
+  const url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = "pawboost-pets.json"; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  petDataSay("Exported local pet JSON.", "已导出本地宠物 JSON。");
+});
+$("importPetsFile").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  if (f.size > 1000000) { petDataSay("Import file is over 1 MB.", "导入文件超过 1 MB。"); return; }
+  try {
+    const parsed = JSON.parse(await f.text());
+    const list = sanitizePets(Array.isArray(parsed) ? parsed : parsed.pets, "imported");
+    if (!list) throw new Error("invalid");
+    PETS = list.map(pet => ({ ...pet, source: "imported" }));
+    syncPets(["Imported " + PETS.length + " pets locally.", "已在本设备导入 " + PETS.length + " 只宠物。"]);
+  } catch (err) { petDataSay("Import failed — file was not valid pet JSON.", "导入失败——不是有效的宠物 JSON。"); }
+});
+$("resetPetsBtn").addEventListener("click", () => {
+  PETS = DEMO_SEED.map(pet => ({ ...pet, traits: [...pet.traits] }));
+  lastSavedPetId = null;
+  syncPets(["Demo pets restored locally.", "演示宠物已在本设备恢复。"]);
+});
+window.__saveNeedToPet = result => {
+  if (!result || !isFiniteNum(result.prob)) return;
+  const name = cleanText(result.name, 60) || "Unnamed local pet";
+  let pet = PETS.find(x => x.name.toLowerCase() === name.toLowerCase() && x.species === result.species);
+  if (!pet) {
+    pet = sanitizePet({ name, species: result.species, ageMonths: result.ageMonths, traits: [],
+      need: result.level, needProb: result.prob, goal: 300, use: "food", status: "available",
+      source: "local", blurb: "Added locally from Need Score." }, "local");
+    PETS.push(pet);
+  } else {
+    pet.ageMonths = clamp(Math.round(result.ageMonths || pet.ageMonths), 0, 240);
+    pet.need = result.level; pet.needProb = result.prob;
+    if (pet.source === "demo") pet.source = "local";
+  }
+  if (pendingPhotoStats) pet.photo = pendingPhotoStats;
+  lastSavedPetId = pet.id;
+  syncPets(["Need Score saved to local pet “" + pet.name + "”.", "需求评分已保存到本地宠物「" + pet.name + "」。"]);
+  showPage("match");
+};
+window.__attachPhotoToPet = stats => {
+  pendingPhotoStats = { appeal: stats.appeal, brightness: stats.brightness,
+    sharpness: stats.sharpness, subjectPct: stats.subjectPct, at: new Date().toISOString() };
+  const pet = PETS.find(x => x.id === lastSavedPetId);
+  if (pet) { pet.photo = pendingPhotoStats; syncPets(); }
+};
+rankPets(true);
 renderShelter();
 
 /* ---------- 5. Template copy generator (zero API cost) ---------- */
+let copyDirty = false;
 function generateCopy(fromUser) {
-  if (fromUser && (!checkText("cName", "Pet name") || !checkNum("cAge", 0, 240, "Age") ||
-      !checkNum("cGoal", 0, 100000, "Goal"))) return;
-  const name = $("cName").value.trim() || "This pet";
-  const species = $("cSpecies").value, age = Number($("cAge").value) || 0;
-  const traits = $("cTrait").value.split(",").map(s => s.trim()).filter(Boolean);
-  const need = $("cNeed").value, goal = Number($("cGoal").value) || 0, use = $("cUse").value;
-  const ageText = age < 12 ? age + "-month-old" : (age / 12).toFixed(age % 12 ? 1 : 0) + "-year-old";
-  const traitText = traits.length ? traits.join(", ") : "sweet-natured";
-  const needLine = {
-    High: name + " has waited far longer than most — every share helps.",
-    Elevated: name + " risks a long wait — help us shine a light now.",
-    Moderate: "A little visibility could get " + name + " home soon.",
-    Lower: "A sponsor keeps " + name + " healthy and adoption-ready."
-  }[need];
-  $("copyOut").value =
-`Meet ${name} — a ${ageText} ${species} looking for a home in Malaysia!
-${name} is ${traitText}. ${needLine}
-Sponsor goal: RM${goal} for ${use} — paid directly to the shelter.
-Can't adopt? Sponsor or share. Terima kasih!
+if (fromUser && (!checkText("cName", "Pet name") ||!checkNum("cAge", 0, 240, "Age", true) ||
+!checkNum("cGoal", 0, 100000, "Goal", true))) return;
+const name = cleanText($("cName").value, 60).replace(/\s+/g, " ") || "This pet";
+const species = $("cSpecies").value === "dog"? "dog": "cat";
+const age = clamp(Number($("cAge").value) || 0, 0, 240);
+const traits = [...new Set($("cTrait").value.split(",")
+.map(x => cleanText(x, 40).replace(/\s+/g, " ")).filter(Boolean))].slice(0, 8);
+const need = ["High", "Elevated", "Moderate", "Lower"].includes($("cNeed").value)? $("cNeed").value: "Moderate";
+const goal = clamp(Number($("cGoal").value) || 0, 0, 100000);
+const use = ["food", "vet", "food and vet care"].includes($("cUse").value)? $("cUse").value: "food";
+const useText = use === "vet"? "vet care": use;
+if (isZh()) {
+const speciesZh = species === "cat"? "猫": "狗";
+const useZh = use === "vet"? "兽医护理": use === "food"? "食物": "食物与兽医护理";
+$("copyOut").value =
+`认识 ${name}——一只 ${age} 个月大的${speciesZh}，正在马来西亚寻找领养家庭。
+记录中的性格：${traits.length? traits.join("、"): "尚未填写（发布前请补充）"}。需求等级标记为 ${need}。
+演示/本地目标：RM${goal}，计划用于${useZh}。捐赠前请向收容所确认收款方式与用途；本草稿不证明款项已收到或已支付。
+不能领养也可以分享。Terima kasih!
 #AdoptDontShop #PetFinderMY #SponsorAPet`;
-  $("copyBtn").disabled = false;
-  $("copyStatus").textContent = "Generated locally. Review before posting.";
+} else {
+const ageText = age < 12? age + "-month-old": (age / 12).toFixed(age % 12? 1: 0) + "-year-old";
+$("copyOut").value =
+`[Draft — please verify] Meet ${name} — a ${ageText} ${species} looking for a home in Malaysia.
+Listed traits: ${traits.length? traits.join(", "): "not provided yet (add before posting)"}. Need level is marked ${need}.
+Demo/local goal: RM${goal}, intended for ${useText}. Please confirm payment details and use with the shelter before donating; this draft does not confirm receipt or payment.
+Can't adopt? Share this listing. Terima kasih!
+#AdoptDontShop #PetFinderMY #SponsorAPet`;
 }
+copyDirty = false;
+$("copyBtn").disabled = false;
+$("copyStatus").textContent = isZh()? "本地生成草稿，发布前请核实。": "Draft generated locally. Verify before posting.";
+}
+$("copyOut").addEventListener("input", () => {
+copyDirty = true; $("copyBtn").disabled =!$("copyOut").value.trim();
+$("copyStatus").textContent = isZh()? "已编辑，未自动覆盖。": "Edited — auto-generation will not overwrite this.";
+});
 $("copyGenBtn").addEventListener("click", () => generateCopy(true));
 let copyMorphTimer = null;
 $("copyBtn").addEventListener("click", async () => {
-  const btn = $("copyBtn"), text = $("copyOut").value, orig = btn.dataset.label || btn.textContent;
-  btn.dataset.label = orig;
-  try { await navigator.clipboard.writeText(text); $("copyStatus").textContent = "Copied."; }
-  catch (e) { $("copyOut").select(); document.execCommand("copy"); $("copyStatus").textContent = "Copied (fallback)."; }
-  btn.classList.add("copied");
-  btn.textContent = LANG === "zh" ? "✓ 已复制" : "✓ Copied";
-  clearTimeout(copyMorphTimer);
-  copyMorphTimer = setTimeout(() => { btn.classList.remove("copied"); btn.textContent = orig; }, 1600);
+const btn = $("copyBtn"), text = $("copyOut").value, orig = btn.dataset.label || btn.textContent;
+btn.dataset.label = orig;
+if (!text.trim()) { $("copyStatus").textContent = isZh()? "没有可复制的文案。": "Nothing to copy."; return;}
+let copied = false;
+try {
+if (!navigator.clipboard ||!window.isSecureContext) throw new Error("clipboard unavailable");
+await navigator.clipboard.writeText(text); copied = true;
+} catch (e) {
+$("copyOut").focus(); $("copyOut").select();
+try { copied = document.execCommand("copy");} catch (err) { copied = false;}
+}
+$("copyStatus").textContent = copied? (isZh()? "已复制。": "Copied.")
+: (isZh()? "复制失败，文案已选中，请手动复制。": "Copy failed — text selected, please copy manually.");
+if (!copied) return;
+btn.classList.add("copied");
+btn.textContent = isZh()? "✓ 已复制": "✓ Copied";
+clearTimeout(copyMorphTimer);
+copyMorphTimer = setTimeout(() => { btn.classList.remove("copied"); btn.textContent = orig;}, 1600);
 });
 generateCopy();
 /* ---------- Tab navigation + language ---------- */
-let LANG = "en";
 const ZH = {"Home": "首页", "Photo": "照片", "Need": "需求", "Match": "匹配", "Copy": "文案", "Cost": "成本", "Photo Makeover": "照片优化", "Need Score": "需求评分", "Sponsor Match": "捐赠匹配", "Shelter": "收容所", "Copy Generator": "文案生成", "PROTOTYPE · DEMO": "原型 · 演示", "For PetFinder.my shelters & pet owners · Malaysia": "面向 PetFinder.my 收容所与宠物主人 · 马来西亚", "Every pet deserves a listing": "每只宠物都值得一个", "that gets them home.": "能让它回家的主页。", "Try the photo makeover →": "试试照片优化 →", "Sponsor a pet": "资助一只宠物", "Shelter board": "收容所榜单", "Pet owner makeover": "主人照片优化", "Upload a photo: real in-browser ML checks it and scores its appeal, with concrete fixes.": "上传照片：浏览器内真实 ML 检查并评分，给出具体改进建议。", "Tell us your preferences; we rank demo sample pets by fit": "告诉我们偏好；我们按契合度与需求为演示宠物排序，并说明理由。", "Free priority board: which long-waiting pets to feature first, and where funds go.": "免费优先级榜：先推广哪些久待宠物，资金流向哪里。", "How it works": "运作方式", "Owners pay a small fee (illustrative": "主人付一笔小费（演示价", "RM9 demo price": "RM9", ") for an AI photo check + listing copy makeover. That revenue is pooled and directed — using an ML “long-wait risk / need score” — to shelter pets who have waited the longest.": "）做 AI 照片检查 + 文案优化。收益汇入资金池，按 ML「久待风险 / 需求评分」分配给等待最久的收容所宠物。", "Donors are matched to the pets who need them most. Shelters see a free priority board. Runs almost entirely in your browser: near-zero running cost.": "捐赠者匹配到最需要帮助的宠物；收容所免费看优先级榜。几乎全在浏览器运行，成本近零。", "Prototype for a Kaggle PetFinder.my project. Sample pets, prices and goals marked “demo” are illustrative — not real listings. No payment is collected anywhere on this page.": "Kaggle PetFinder.my 参赛原型。标「demo」的示例宠物、价格与目标均为示意，非真实上架；本页不收取任何付款。", "real ML, in your browser": "浏览器内真实 ML", "Your photo never leaves this device. TensorFlow.js + MobileNet (loaded from a CDN on demand) classify the image; canvas pixel statistics measure brightness, contrast, sharpness and subject size. Together they form a Photo Appeal Score.": "照片不离开本设备。TensorFlow.js + MobileNet（按需 CDN 加载）分类图片；画布像素统计测亮度、对比度、清晰度与主体大小，合成照片吸引力评分。", "Drop a pet photo here": "把宠物照片拖到这里", "or choose a file (JPG/PNG).": "或选择文件（JPG/PNG）。", "No photo handy? The statistics + classifier only run on a real image you provide — we don't fake a result.": "没照片？统计与分类只对你提供的真实图片运行——我们不造假结果。", "Preview will appear here.": "预览将显示在这里。", "Run MobileNet classifier (CDN)": "运行 MobileNet 分类（CDN）", "PHOTO APPEAL SCORE (from measured image statistics)": "照片吸引力评分（实测图像统计）", "Upload a photo to compute brightness, contrast, sharpness (Laplacian variance) and subject occupancy — all measured from its actual pixels.": "上传照片计算亮度、对比度、清晰度（Laplacian 方差）与主体占比——全部实测像素。", "How to improve this photo": "如何改进这张照片", "Tips appear after analysis, based on the measured values.": "分析后按实测值给出建议。", "trained model, if provided": "已训练模型", "Type": "类型", "Age (months)": "年龄（月）", "Gender": "性别", "Vaccinated": "已接种", "Dewormed": "已驱虫", "Sterilized": "已绝育", "Health": "健康", "Adoption fee (RM)": "领养费（RM）", "Number of photos (PhotoAmt)": "照片数量", "Maturity size": "成年体型", "Fur length": "毛长", "Quantity (pets in listing)": "数量（同帖宠物数）", "Pet name (blank if unnamed)": "宠物名（无名留空）", "Mixed breed (second breed present)?": "混种？", "Main colour (dataset colour ID 1–7)": "主色（数据集颜色 ID 1–7）", "Second colour (0 = none)": "第二色（0=无）", "Third colour (0 = none)": "第三色（0=无）", "Number of videos (VideoAmt)": "视频数量", "Listing description (feeds text statistics + TF-IDF text model)": "上架描述（喂给文本统计 + TF-IDF 模型）", "Compute Need Score": "计算需求评分", "Load model.json manually…": "手动加载 model.json…", "demo sample pets": "演示示例宠物", "Species preference": "物种偏好", "Personality you love": "喜欢的性格", "Your budget (RM, one-off demo)": "你的预算（RM，演示）", "Rank my matches": "为我排序匹配", "Urgent first": "紧急优先", "Formula: 40% trait cosine + 25% species + 20% budget fit + 15% need level.": "公式：40% 性格余弦 + 25% 物种 + 20% 预算契合 + 15% 需求等级。", "demo board": "演示榜单", "Priority": "优先级", "Pet (demo)": "宠物（演示）", "Need level": "需求等级", "Demo goal": "演示目标", "Use": "用途", "Suggested action": "建议动作", "template-based · zero API cost": "模板生成 · 零 API 成本", "Pet name": "宠物名", "Species": "物种", "Personality (comma-separated)": "性格（逗号分隔）", "Goal (RM)": "目标（RM）", "Funds used for": "资金用途", "Generate copy": "生成文案", "Copy to clipboard": "复制到剪贴板", "Generated listing copy (template-based — review before posting)": "生成的文案（模板式——发布前请检查）", "Why this costs almost nothing to run": "为什么运行成本近乎为零", "No preference": "无偏好", "Cat": "猫", "Dog": "狗", "Cuddly": "黏人", "Calm": "安静", "Playful": "好玩", "Gentle": "温顺", "Independent": "独立", "Energetic": "精力旺盛", "High": "高", "Elevated": "较高", "Moderate": "中等", "Lower": "较低", "Food": "食物", "Vet care": "兽医护理", "Food & vet care": "食物与兽医护理", "e.g. Mimi": "如 Mimi", "e.g. Gentle, litter-trained, loves sunny windows…": "如：温顺、会用猫砂、爱晒太阳…", "Brightness (mean luminance)":"亮度（平均明度）","Contrast (luminance σ)":"对比度（明度 σ）",
 "Sharpness (Laplacian variance)":"清晰度（Laplacian 方差）","Subject occupancy (approx.)":"主体占比（近似）",
 "Model metrics":"模型指标（model.json 报告值）",
 "Biggest drivers for this pet":"这只宠物的主要驱动因素","match":"匹配度","Need level":"需求等级",
 "Demo goal":"演示目标","Sponsor":"资助","Write copy":"写文案","DEMO SAMPLE":"演示示例",
-"Generated copy will appear here…": "生成的文案将显示在这里…", "Hide ✕": "隐藏 ✕", "Undo": "撤销", "Deck finished — full ranked list below.": "牌组翻完了——完整排序在下方。", "↺ Restart deck": "↺ 重翻牌组", "Drag the top card sideways to flick through matches — full list below stays put.": "横拖顶卡甩着翻匹配——下方完整列表不动。", "Analysing pixels…": "正在分析像素…","Questions, answered plainly":"常见问题，直说","Where does the RM9 go?":"RM9 去哪了？","RM9 is an illustrative demo price and no payment is collected on this page. In the model, 70% of makeover revenue enters a sponsorship pool allocated by Need Score to shelter pets, and 30% covers operations.":"RM9 是演示价，本页不收取任何付款。模型中 70% 的优化收入进入按需求评分分配给收容所宠物的资助池，30% 覆盖运营。","How accurate is the Need Score?":"需求评分有多准？","Validation ROC-AUC is 0.707 for predicting a wait of 31+ days. It prioritises help toward long-waiting pets; it is not a guarantee about any individual pet, and shelters can override it.":"预测等待 31 天以上的验证 ROC-AUC 为 0.707。它把帮助优先给久待宠物；不是对任何单只宠物的保证，收容所可覆盖它。","Why RM0 per 1,000 users?":"为什么每 1000 用户 RM0？","Static hosting plus browser-side inference: first load is about 97 KB, so 1,000 cold-cache users use roughly 97 MB of free-tier bandwidth. No server and no per-call API means hosting plus inference stays RM0 per 1,000 monthly users.":"静态托管 + 浏览器端推理：首载约 97 KB，1000 个冷缓存用户约用 97 MB 免费额度带宽。无服务器、无按次 API，托管+推理每 1000 月活用户保持 RM0。","Upload background":"上传背景","Reset default":"恢复默认","RM9 pricing model (demo): owners fund a makeover; revenue goes to the longest-waiting shelter pets, ranked by Need Score (ROC-AUC 0.707).":"RM9 定价模型（演示）：主人付费优化，收益按需求评分（ROC-AUC 0.707）给等待最久的收容所宠物。","Photos on-device":"照片不离设备","Photo score + fixes, in-browser.":"浏览器内照片评分 + 改进建议。","DEMO SAMPLE pets, ranked by fit + need.":"演示示例宠物，按契合 + 需求排序。","Who to feature first.":"先推广谁。","DEMO SAMPLE pets · No payment taken.":"演示示例宠物 · 不收取付款。","real ML":"真实 ML","On-device: MobileNet + pixel stats → Appeal Score.":"设备端：MobileNet + 像素统计 → 吸引力评分。","Drop a pet photo":"把宠物照片拖到这里","or choose a file.":"或选择文件。","Real photos only — no fake results.":"只用真实照片——不造假。","Run MobileNet (~17 MB)":"运行 MobileNet（~17 MB）","First run downloads ~17 MB. Offline: stats still work.":"首次下载 ~17 MB。离线时统计仍可用。","PHOTO APPEAL SCORE":"照片吸引力评分","Upload to measure brightness, contrast, sharpness, subject size.":"上传后测亮度、对比度、清晰度、主体大小。","Tips appear after analysis.":"分析后给出建议。","Long-wait risk, trained model, run in-browser. No model = no score.":"久待风险，已训练模型，浏览器内运行。无模型 = 无评分。","Photos":"照片数","Videos":"视频数","Quantity":"数量","Breed":"品种","Mixed breed?":"混种？","Colour 1":"颜色 1","Colour 2":"颜色 2","Colour 3":"颜色 3","State":"州","Listing description":"上架描述","characters":"字符","Six DEMO SAMPLE pets, ranked by fit + need.":"六只演示示例宠物，按契合 + 需求排序。","40% trait · 25% species · 20% budget · 15% need":"40% 性格 · 25% 物种 · 20% 预算 · 15% 需求","Budget (RM, demo)":"预算（RM，演示）","Demo board, ranked by need.":"演示榜单，按需求排序。","RM9 pool funds this list top-down.":"RM9 资金池自上而下资助此榜。","Drag the top card to flick through matches.":"横拖顶卡翻看匹配。","zero API cost":"零 API 成本","Templates, no LLM. Edit → generate → copy.":"模板生成，无 LLM。编辑 → 生成 → 复制。","Generated copy":"生成的文案","Near-zero running cost":"运行成本近乎为零","Measured live, 2026-12-18. No server, no per-call API.":"2026-12-18 线上实测。无服务器、无按次 API。","FAQ":"常见问题","Demo price, no payment taken. 70% to the Need-Score sponsorship pool, 30% operations.":"演示价，不收款。70% 进需求评分资助池，30% 运营。","ROC-AUC 0.707 (wait of 31+ days). Prioritises help, not a guarantee; shelters can override.":"ROC-AUC 0.707（等待 31 天以上）。只排优先级，非保证；收容所可覆盖。","Prototype · DEMO SAMPLE pets, RM9 + goals illustrative · No payment · Scores are estimates, not guarantees.":"原型 · 演示示例宠物、RM9 与目标均为示意 · 不收款 · 评分为估计，非保证。","First load ~97 KB":"首载 ~97 KB","First load ~97 KB → 1,000 cold users ≈ 97 MB free bandwidth. No server, no API: RM0 per 1,000 users.":"首载 ~97 KB → 1000 冷用户约 97 MB 免费带宽。无服务器、无 API：每 1000 用户 RM0。","Shelter dashboard":"收容所榜单","Need Score calculator":"需求评分计算器","Fundraising copy generator":"募捐文案生成器","Male":"雄","Female":"雌","Mixed group":"混合组","Yes":"是","No":"否","Not sure":"不确定","Healthy":"健康","Minor injury":"轻伤","Serious injury":"重伤","Not specified":"未注明","Small":"小","Medium":"中","Large":"大","Extra large":"特大","Short":"短","Long":"长","First load: ~97 KB":"首载：~97 KB","Per 1,000 users: RM0":"每 1000 用户：RM0","Browser-side ML":"浏览器端 ML","No APIs":"无 API","gzip. Repeat visits use cache.":"gzip。重复访问走缓存。","1,000 cold visits ≈":"1000 次冷访问约","of free GitHub Pages bandwidth (~0.097% of 100 GB/month). Hosting:":"免费 GitHub Pages 带宽（100 GB/月的 ~0.097%）。托管：","Need Score runs on-device:":"需求评分在设备端运行：","zero server compute":"零服务器计算","MobileNet optional, ~17.2 MB from free CDNs on first click. Photos never leave the device.":"MobileNet 可选，首次点击从免费 CDN 下载 ~17.2 MB。照片不离设备。","Template copy =":"模板文案 =","Retraining takes seconds on free resources. Future payments would go":"免费资源数秒重训。未来付款将","directly to the shelter":"直达收容所","via a licensed provider (fees TBC).":"经持牌支付商（费用待确认）。","Preview will appear here.":"预览将显示在这里。",". MobileNet optional, ~17.2 MB from free CDNs on first click. Photos never leave the device.":"。MobileNet 可选，首次点击从免费 CDN 下载 ~17.2 MB。照片不离设备。",". Retraining takes seconds on free resources. Future payments would go":"。免费资源数秒重训。未来付款将","Model metrics":"模型指标","Upload a pet photo":"上传宠物照片","Tap to choose, or drop an image here.":"点按选择，或把图片拖到这里。"};
+"Generated copy will appear here…": "生成的文案将显示在这里…", "Hide ✕": "隐藏 ✕", "Undo": "撤销", "Deck finished — full ranked list below.": "牌组翻完了——完整排序在下方。", "↺ Restart deck": "↺ 重翻牌组", "Drag the top card sideways to flick through matches — full list below stays put.": "横拖顶卡甩着翻匹配——下方完整列表不动。", "Analysing pixels…": "正在分析像素…","Questions, answered plainly":"常见问题，直说","Where does the RM9 go?":"RM9 去哪了？","RM9 is an illustrative demo price and no payment is collected on this page. In the model, 70% of makeover revenue enters a sponsorship pool allocated by Need Score to shelter pets, and 30% covers operations.":"RM9 是演示价，本页不收取任何付款。模型中 70% 的优化收入进入按需求评分分配给收容所宠物的资助池，30% 覆盖运营。","How accurate is the Need Score?":"需求评分有多准？","Validation ROC-AUC is 0.707 for predicting a wait of 31+ days. It prioritises help toward long-waiting pets; it is not a guarantee about any individual pet, and shelters can override it.":"预测等待 31 天以上的验证 ROC-AUC 为 0.707。它把帮助优先给久待宠物；不是对任何单只宠物的保证，收容所可覆盖它。","Why RM0 per 1,000 users?":"为什么每 1000 用户 RM0？","Static hosting plus browser-side inference: first load is about 107 KB, so 1,000 cold-cache users use roughly 107 MB of free-tier bandwidth. No server and no per-call API means hosting plus inference stays RM0 per 1,000 monthly users.":"静态托管 + 浏览器端推理：首载约 107 KB，1000 个冷缓存用户约用 107 MB 免费额度带宽。无服务器、无按次 API，托管+推理每 1000 月活用户保持 RM0。","Upload background":"上传背景","Reset default":"恢复默认","RM9 pricing model (demo): owners fund a makeover; revenue goes to the longest-waiting shelter pets, ranked by Need Score (ROC-AUC 0.707).":"RM9 定价模型（演示）：主人付费优化，收益按需求评分（ROC-AUC 0.707）给等待最久的收容所宠物。","Photos on-device":"照片不离设备","Photo score + fixes, in-browser.":"浏览器内照片评分 + 改进建议。","DEMO SAMPLE pets, ranked by fit + need.":"演示示例宠物，按契合 + 需求排序。","Who to feature first.":"先推广谁。","DEMO SAMPLE pets · No payment taken.":"演示示例宠物 · 不收取付款。","real ML":"真实 ML","On-device: MobileNet + pixel stats → Appeal Score.":"设备端：MobileNet + 像素统计 → 吸引力评分。","Drop a pet photo":"把宠物照片拖到这里","or choose a file.":"或选择文件。","Real photos only — no fake results.":"只用真实照片——不造假。","Run MobileNet (~17 MB)":"运行 MobileNet（~17 MB）","First run downloads ~17 MB. Offline: stats still work.":"首次下载 ~17 MB。离线时统计仍可用。","PHOTO APPEAL SCORE":"照片吸引力评分","Upload to measure brightness, contrast, sharpness, subject size.":"上传后测亮度、对比度、清晰度、主体大小。","Tips appear after analysis.":"分析后给出建议。","Long-wait risk, trained model, run in-browser. No model = no score.":"久待风险，已训练模型，浏览器内运行。无模型 = 无评分。","Photos":"照片数","Videos":"视频数","Quantity":"数量","Breed":"品种","Mixed breed?":"混种？","Colour 1":"颜色 1","Colour 2":"颜色 2","Colour 3":"颜色 3","State":"州","Listing description":"上架描述","characters":"字符","Six DEMO SAMPLE pets, ranked by fit + need.":"六只演示示例宠物，按契合 + 需求排序。","40% trait · 25% species · 20% budget · 15% need":"40% 性格 · 25% 物种 · 20% 预算 · 15% 需求","Budget (RM, demo)":"预算（RM，演示）","Demo board, ranked by need.":"演示榜单，按需求排序。","RM9 pool funds this list top-down.":"RM9 资金池自上而下资助此榜。","Drag the top card to flick through matches.":"横拖顶卡翻看匹配。","zero API cost":"零 API 成本","Templates, no LLM. Edit → generate → copy.":"模板生成，无 LLM。编辑 → 生成 → 复制。","Generated copy":"生成的文案","Near-zero running cost":"运行成本近乎为零","Measured live, 2026-12-18. No server, no per-call API.":"2026-12-18 线上实测。无服务器、无按次 API。","FAQ":"常见问题","Demo price, no payment taken. 70% to the Need-Score sponsorship pool, 30% operations.":"演示价，不收款。70% 进需求评分资助池，30% 运营。","ROC-AUC 0.707 (wait of 31+ days). Prioritises help, not a guarantee; shelters can override.":"ROC-AUC 0.707（等待 31 天以上）。只排优先级，非保证；收容所可覆盖。","Prototype · DEMO SAMPLE pets, RM9 + goals illustrative · No payment · Scores are estimates, not guarantees.":"原型 · 演示示例宠物、RM9 与目标均为示意 · 不收款 · 评分为估计，非保证。","First load ~107 KB":"首载 ~107 KB","First load ~107 KB → 1,000 cold users ≈ 107 MB free bandwidth. No server, no API: RM0 per 1,000 users.":"首载 ~107 KB → 1000 冷用户约 107 MB 免费带宽。无服务器、无 API：每 1000 用户 RM0。","Shelter dashboard":"收容所榜单","Need Score calculator":"需求评分计算器","Fundraising copy generator":"募捐文案生成器","Male":"雄","Female":"雌","Mixed group":"混合组","Yes":"是","No":"否","Not sure":"不确定","Healthy":"健康","Minor injury":"轻伤","Serious injury":"重伤","Not specified":"未注明","Small":"小","Medium":"中","Large":"大","Extra large":"特大","Short":"短","Long":"长","First load: ~107 KB":"首载：~107 KB","Per 1,000 users: RM0":"每 1000 用户：RM0","Browser-side ML":"浏览器端 ML","No APIs":"无 API","gzip. Repeat visits use cache.":"gzip。重复访问走缓存。","1,000 cold visits ≈":"1000 次冷访问约","of free GitHub Pages bandwidth (~0.107% of 100 GB/month). Hosting:":"免费 GitHub Pages 带宽（100 GB/月的 ~0.107%）。托管：","Need Score runs on-device:":"需求评分在设备端运行：","zero server compute":"零服务器计算","MobileNet optional, ~17.2 MB from free CDNs on first click. Photos never leave the device.":"MobileNet 可选，首次点击从免费 CDN 下载 ~17.2 MB。照片不离设备。","Template copy =":"模板文案 =","Retraining takes seconds on free resources. Future payments would go":"免费资源数秒重训。未来付款将","directly to the shelter":"直达收容所","via a licensed provider (fees TBC).":"经持牌支付商（费用待确认）。","Preview will appear here.":"预览将显示在这里。",". MobileNet optional, ~17.2 MB from free CDNs on first click. Photos never leave the device.":"。MobileNet 可选，首次点击从免费 CDN 下载 ~17.2 MB。照片不离设备。",". Retraining takes seconds on free resources. Future payments would go":"。免费资源数秒重训。未来付款将","Model metrics":"模型指标","Upload a pet photo":"上传宠物照片","Tap to choose, or drop an image here.":"点按选择，或把图片拖到这里。",
+"Local pet data":"本地宠物数据","Pet name":"宠物名","Goal (RM)":"目标（RM）","Add local pet":"添加本地宠物",
+"Export JSON":"导出 JSON","Import JSON":"导入 JSON","Reset demo pets":"恢复演示宠物",
+"Demo pets are labelled. Edits stay in this browser only (localStorage) — not shared, not a shelter database.":"演示宠物有标注。修改只存在本浏览器（localStorage），不共享，不是收容所数据库。",
+"Same local data as Sponsor Match, ranked by need.":"与捐赠匹配同一份本地数据，按需求排序。",
+"Status":"状态","Actions":"操作","Cancel photo":"取消照片","Retry model":"重试模型",
+"Model scope & calibration":"模型范围与校准","Generated copy (editable)":"生成的文案（可编辑）",
+"Draft only — verify every fact before posting. Nothing here proves a donation was received or paid to a shelter.":"仅为草稿——发布前核实每项事实。本页不证明捐款已收到或已支付给收容所。",
+"DEMO SAMPLE / local pets, ranked by fit + need. Match % is fit, not adoption probability.":"演示示例 / 本地宠物，按契合 + 需求排序。匹配 % 是契合度，不是领养概率。"};
 /* ---------- Phase 12: scroll reveal + stagger ----------
    Cards/sections rise 14px + fade in (transform/opacity only) when they
    enter the viewport, staggered 45ms apart (capped). Each element
@@ -1854,7 +2295,10 @@ function rvReplayPage(page) {
 rvScan(document);
 function showPage(id) {
   document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + id));
-  document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("active", a.dataset.nav === id));
+  document.querySelectorAll("[data-nav]").forEach(a => {
+const on = a.dataset.nav === id; a.classList.toggle("active", on);
+if (a.closest("nav.tabs")) { if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");}
+});
   window.scrollTo({ top: 0 });
   rvReplayPage($("page-" + id));
   location.hash = id;
@@ -1879,7 +2323,7 @@ function applyLang() {
     el.placeholder = (LANG === "zh" && ZH[el._ph]) ? ZH[el._ph] : el._ph;
   });
   $("langBtn").textContent = LANG === "zh" ? "EN" : "中文";
-  rankPets(true); renderShelter(); generateCopy();
+  rankPets(true, true); renderShelter(); if (!copyDirty) generateCopy();
   if (window._lastStats) renderStats(window._lastStats);
 }
 
@@ -2064,8 +2508,7 @@ function applyLang() {
     document.body.classList.toggle("theme-dark", !!dark);
     const m = document.querySelector('meta[name="theme-color"]');
     if (m) m.setAttribute("content", dark ? "#1c1714" : "#f6f1e9");
-    try { if (dark) localStorage.setItem(TKEY, "dark");
-      else localStorage.removeItem(TKEY); } catch (e) {}
+    if (dark) safeStore.set(TKEY, "dark"); else safeStore.remove(TKEY);
   };
   const apply = (url, dark) => {
     if (url) { document.body.style.setProperty("--user-bg", 'url("' + url + '")');
@@ -2073,13 +2516,13 @@ function applyLang() {
     else { document.body.style.removeProperty("--user-bg");
       document.body.classList.remove("has-bg"); setTheme(false); }
   };
-  try { const saved = localStorage.getItem(KEY);
-    if (saved) { const dark = localStorage.getItem(TKEY) === "dark";
+  { const saved = safeStore.get(KEY);
+if (saved && saved.length <= 1500000 && /^data:image\/(jpeg|png|webp);base64,/.test(saved)) {
+const dark = safeStore.get(TKEY) === "dark";
       apply(saved, dark);
       if (!dark) { const probe = new Image();
         probe.onload = () => { if (luminance(probe) < 0.46) setTheme(true); };
-        probe.src = saved; } }
-  } catch (e) {}
+        probe.src = saved;}}}
   const close = () => { menu.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); };
   btn.addEventListener("click", e => { e.stopPropagation();
     $("langMenu").classList.remove("open");
@@ -2088,40 +2531,49 @@ function applyLang() {
   document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
   $("bgUploadBtn").addEventListener("click", () => input.click());
   $("bgResetBtn").addEventListener("click", () => {
-    try { localStorage.removeItem(KEY); } catch (e) {}
-    apply(null); say("Default background restored.", "已恢复默认背景。"); });
-  input.addEventListener("change", () => {
-    const file = input.files[0]; input.value = "";
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onerror = () => say("Could not read that image.", "无法读取这张图片。");
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => say("Could not read that image.", "无法读取这张图片。");
-      img.onload = () => {
-        let w = Math.min(1280, img.naturalWidth), url = "";
-        for (let q = 0.8; q >= 0.4; q -= 0.13) {
-          const c = document.createElement("canvas");
-          c.width = w; c.height = Math.max(1, Math.round(img.naturalHeight * w / img.naturalWidth));
-          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-          url = c.toDataURL("image/jpeg", q);
-          if (url.length < 1200000) break;
-          w = Math.round(w * 0.75);
-        }
-        apply(url, luminance(img) < 0.46);
-        try { localStorage.setItem(KEY, url);
-          say("Background saved on this device.", "背景已保存在本设备。"); }
-        catch (e) { say("Applied, but too large to save — it will reset on reload.",
-                        "已应用，但太大无法保存——刷新后恢复默认。"); }
-      };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
-  });
+    safeStore.remove(KEY); safeStore.remove(TKEY);
+    apply(null); say("Default background restored.", "已恢复默认背景。"); }); let bgSeq = 0;
+input.addEventListener("change", async () => {
+const file = input.files[0]; input.value = "";
+if (!file) return;
+const seq = ++bgSeq;
+if (!file.size || file.size > IMAGE_LIMITS.bytes ||!(await sniffImage(file).catch(() => null))) {
+say("Choose a real JPG/PNG/WebP/GIF under 12 MB.", "请选择 12 MB 以内的真实 JPG/PNG/WebP/GIF。"); return;
+}
+if (seq!== bgSeq) return;
+const url = URL.createObjectURL(file);
+const img = new Image();
+img.onerror = () => { URL.revokeObjectURL(url); if (seq === bgSeq) say("Could not read that image.", "无法读取这张图片。");};
+img.onload = () => {
+URL.revokeObjectURL(url);
+if (seq!== bgSeq) return;
+if (!img.naturalWidth ||!img.naturalHeight || img.naturalWidth > IMAGE_LIMITS.side ||
+img.naturalHeight > IMAGE_LIMITS.side || img.naturalWidth * img.naturalHeight > IMAGE_LIMITS.pixels) {
+say("Image dimensions are too large.", "图片尺寸过大。"); return;
+}
+let w = Math.min(1280, img.naturalWidth), out = "";
+for (let q = 0.8; q >= 0.4; q -= 0.13) {
+const c = document.createElement("canvas");
+c.width = w; c.height = Math.max(1, Math.round(img.naturalHeight * w / img.naturalWidth));
+c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+out = c.toDataURL("image/jpeg", q);
+if (out.length < 1200000) break;
+w = Math.round(w * 0.75);
+}
+apply(out, luminance(img) < 0.46);
+if (safeStore.set(KEY, out)) say("Background saved on this device.", "背景已保存在本设备。");
+else say("Applied, but storage is unavailable/full — it will reset on reload.", "已应用，但存储不可用或已满——刷新后恢复默认。");
+};
+img.src = url;
+});
 })();
 
 if (location.hash) { const h = location.hash.slice(1);
-  if (document.getElementById("page-" + h)) showPage(h); }
+if (document.getElementById("page-" + h)) showPage(h);}
+addEventListener("hashchange", () => {
+const h = location.hash.slice(1);
+if (document.getElementById("page-" + h) &&!$("page-" + h).classList.contains("active")) showPage(h);
+});
 </script>
 <div id="ptr" aria-hidden="true"><span><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-paw"/></svg></span></div>
 <div id="undoToast" role="status"></div>
