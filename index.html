@@ -549,6 +549,77 @@
     body.theme-dark .hero{background:rgba(28,23,21,.92)}
     body.theme-dark header.top,body.theme-dark nav.tabs,
     body.theme-dark #langMenu,body.theme-dark #bgMenu{background:rgba(28,23,21,.94)}}
+
+  /* ---- Phase 11 (2026-12-18): Galaxy-inspired touches + iOS spring motion ----
+     Techniques adapted (not copied) from uiverse-io/galaxy (MIT): button
+     shine sweep, toggle switch, loader dots, input focus glow, toast
+     slide-in, card hover glow. Motion: CSS linear() damped-spring curves,
+     stiffness ~300; bouncy zeta .5 / spring .6 / soft .7, per scene. */
+  :root{--spring-bouncy:linear(0.000 0%, 0.093, 0.308, 0.561, 0.796, 0.977, 1.095, 1.152, 1.162, 1.140, 1.102, 1.061, 1.024, 0.998, 0.981, 0.974, 0.974, 0.979, 0.985, 0.992, 0.997, 1.001, 1.004, 1.004, 1.000 100%);
+    --spring:linear(0.000 0%, 0.078, 0.257, 0.471, 0.674, 0.842, 0.964, 1.042, 1.083, 1.095, 1.088, 1.072, 1.052, 1.032, 1.016, 1.004, 0.996, 0.992, 0.991, 0.992, 0.993, 0.995, 0.997, 0.998, 1.000 100%);
+    --spring-soft:linear(0.000 0%, 0.055, 0.183, 0.344, 0.507, 0.655, 0.779, 0.877, 0.948, 0.996, 1.026, 1.041, 1.046, 1.044, 1.039, 1.032, 1.024, 1.017, 1.011, 1.006, 1.003, 1.001, 0.999, 0.998, 1.000 100%);
+    --ease-out:cubic-bezier(.22,.8,.32,1)}
+  /* scene curves: page/tab, menus, toast, deck, faq, meter, skeleton */
+  .page.active{animation:fade .45s var(--spring-soft)}
+  .fade-in{animation:fade .45s var(--spring-soft)}
+  #langMenu,#bgMenu{transition:transform .5s var(--spring),opacity .18s,border-radius .5s var(--spring)}
+  nav.tabs .lens{transition:transform .6s var(--spring),background .18s}
+  #undoToast{transition:opacity .22s,transform .55s var(--spring)}
+  .deck-card.pop{animation:deckPop .55s var(--spring)}
+  .faq-a{transition:grid-template-rows .5s var(--spring-soft)}
+  .faq-q .chev{transition:transform .45s var(--spring)}
+  .meter>i{transition:width .7s var(--spring-soft)}
+  .fx label{transition:transform .45s var(--spring),color .2s}
+  .fx.err .fx-msg{animation:msgIn .45s var(--spring)}
+  #copyBtn{transition:transform .5s var(--spring-bouncy),background .18s,color .18s,border-color .18s}
+  .step-btn{transition:transform .45s var(--spring-bouncy),background .15s}
+  .step-btn:active{transform:scale(.88)}
+  /* Galaxy: glass button shine sweep + press rebound */
+  button,.btn{position:relative;overflow:hidden;
+    transition:transform .5s var(--spring-bouncy),box-shadow .2s,filter .15s,background .15s,color .15s}
+  button::after,.btn::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);
+    transform:translateX(-130%) skewX(-12deg);transition:transform .65s var(--ease-out)}
+  @media(hover:hover){button:hover::after,.btn:hover::after{transform:translateX(130%) skewX(-12deg)}}
+  button:active,.btn:active{transform:scale(.965)}
+  /* Galaxy: card hover glow lift (desktop only) */
+  @media(hover:hover){.entry,.grid3>.card{transition:transform .5s var(--spring-soft),box-shadow .3s,border-color .2s}
+    .entry:hover,.grid3>.card:hover{transform:translateY(-3px);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 18px 44px rgba(232,100,30,.20),0 0 0 1px rgba(255,170,110,.35)}}
+  /* Galaxy: input focus glow ring */
+  input,select,textarea{transition:border-color .2s,box-shadow .35s var(--spring-soft),background .2s}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);
+    box-shadow:0 0 0 4px rgba(232,100,30,.20),0 6px 18px rgba(232,100,30,.14)}
+  /* Galaxy: iOS toggle switch (urgent-first) with jelly thumb */
+  .switch-row{display:inline-flex;align-items:center;gap:9px;cursor:pointer;
+    font-size:14px;font-weight:650;color:var(--ink);user-select:none;-webkit-tap-highlight-color:transparent}
+  .switch-row input{position:absolute;opacity:0;width:0;height:0}
+  .switch{width:51px;height:31px;border-radius:999px;flex:none;position:relative;
+    background:rgba(120,110,100,.35);box-shadow:inset 0 1px 3px rgba(0,0,0,.18);
+    transition:background .3s var(--ease-out)}
+  .switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;
+    background:linear-gradient(150deg,#fff,#f3ece4);box-shadow:0 2px 8px rgba(0,0,0,.25),inset 0 1px 0 #fff;
+    transition:transform .55s var(--spring),width .3s var(--spring-soft)}
+  .switch-row input:checked+.switch{background:linear-gradient(135deg,var(--brand),var(--amber))}
+  .switch-row input:checked+.switch::after{transform:translateX(20px)}
+  .switch-row:active .switch::after{width:33px}
+  .switch-row input:checked:active+.switch::after{transform:translateX(14px)}
+  .switch-row input:focus-visible+.switch{box-shadow:0 0 0 4px rgba(232,100,30,.30)}
+  /* Galaxy: loader paw dots above skeleton shimmer */
+  .loader-dots{display:flex;gap:7px;justify-content:center;padding:14px 0 4px}
+  .loader-dots i{width:9px;height:9px;border-radius:50%;background:var(--brand);
+    animation:dotBounce .9s var(--spring-soft) infinite}
+  .loader-dots i:nth-child(2){animation-delay:.12s;background:var(--amber)}
+  .loader-dots i:nth-child(3){animation-delay:.24s;background:var(--teal)}
+  @keyframes dotBounce{0%,100%{transform:translateY(0) scale(1);opacity:.55}
+    40%{transform:translateY(-8px) scale(1.15);opacity:1}}
+  /* Galaxy: glass toast */
+  #undoToast{background:rgba(36,28,24,.72);backdrop-filter:blur(16px) saturate(1.7);
+    -webkit-backdrop-filter:blur(16px) saturate(1.7);
+    border:1px solid rgba(255,255,255,.35);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 16px 40px rgba(0,0,0,.30)}
+  @media(prefers-reduced-motion:reduce){
+    .loader-dots i{animation:none}button::after,.btn::after{display:none}}
 </style>
 </head>
 <body>
@@ -579,7 +650,7 @@
     <span class="badge">PetFinder.my · Malaysia</span>
     <h1>Every pet deserves a listing<br>that gets them home.</h1>
     <p class="lead">RM9 pricing model (demo): owners fund a makeover; revenue goes to the longest-waiting shelter pets, ranked by Need Score (ROC-AUC 0.707).</p>
-    <div class="chips"><span class="badge">First load ~90 KB</span><span class="badge">RM0 / 1,000 users</span>
+    <div class="chips"><span class="badge">First load ~93 KB</span><span class="badge">RM0 / 1,000 users</span>
       <span class="badge">Photos on-device</span></div>
     <div class="row" style="justify-content:center">
       <a class="btn" href="#makeover" data-nav="makeover">Try the photo makeover →</a></div>
@@ -705,7 +776,7 @@
         <div><label for="pBudget">Budget (RM, demo)</label>
           <input id="pBudget" type="number" min="0" value="300"></div>
       </div>
-      <div class="row"><button id="matchBtn">Rank my matches</button>
+      <div class="row"><button id="matchBtn">Rank my matches</button><label class="switch-row"><input type="checkbox" id="urgentFirst"><span class="switch" aria-hidden="true"></span><span>Urgent first</span></label>
         <span class="small">40% trait · 25% species · 20% budget · 15% need</span></div>
       <div id="donateNotice" class="notice info hidden" role="status"></div>
     </div>
@@ -749,10 +820,10 @@
     <h2><svg class="ic-svg h2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-receipt"/></svg>Near-zero running cost</h2>
     <p class="sub">Measured live, 2026-12-18. No server, no per-call API.</p>
     <div class="grid3">
-      <div class="card"><h3 style="margin-top:0">First load: ~90 KB</h3>
+      <div class="card"><h3 style="margin-top:0">First load: ~93 KB</h3>
         <p class="small">index.html 115,639 B → <b>36,401 B</b> gzip; model.json 145,251 B → <b>52,482 B</b> gzip. Repeat visits use cache.</p></div>
       <div class="card"><h3 style="margin-top:0">Per 1,000 users: RM0</h3>
-        <p class="small">1,000 cold visits ≈ <b>89 MB</b> of free GitHub Pages bandwidth (~0.089% of 100 GB/month). Hosting: <b>RM0</b>.</p></div>
+        <p class="small">1,000 cold visits ≈ <b>89 MB</b> of free GitHub Pages bandwidth (~0.093% of 100 GB/month). Hosting: <b>RM0</b>.</p></div>
       <div class="card"><h3 style="margin-top:0">Browser-side ML</h3>
         <p class="small">Need Score runs on-device: <b>zero server compute</b>. MobileNet optional, ~17.2 MB from free CDNs on first click. Photos never leave the device.</p></div>
       <div class="card"><h3 style="margin-top:0">No APIs</h3>
@@ -764,7 +835,7 @@
       <div class="faq"><button type="button" class="faq-q" aria-expanded="false"><span>How accurate is the Need Score?</span><span class="chev">›</span></button>
         <div class="faq-a"><div><p class="small">ROC-AUC 0.707 (wait of 31+ days). Prioritises help, not a guarantee; shelters can override.</p></div></div></div>
       <div class="faq"><button type="button" class="faq-q" aria-expanded="false"><span>Why RM0 per 1,000 users?</span><span class="chev">›</span></button>
-        <div class="faq-a"><div><p class="small">First load ~90 KB → 1,000 cold users ≈ 89 MB free bandwidth. No server, no API: RM0 per 1,000 users.</p></div></div></div>
+        <div class="faq-a"><div><p class="small">First load ~93 KB → 1,000 cold users ≈ 93 MB free bandwidth. No server, no API: RM0 per 1,000 users.</p></div></div></div>
     </div>
   </section></div>
   <footer>Prototype · DEMO SAMPLE pets, RM9 + goals illustrative · No payment · Scores are estimates, not guarantees.</footer>
@@ -780,7 +851,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const FX_DELAY = REDUCED ? 0 : 450;
 function skeletonHTML(big) {
-  return '<div aria-hidden="true"><div class="skel skel-big" style="width:46%"></div>' +
+  return '<div aria-hidden="true"><div class="loader-dots"><i></i><i></i><i></i></div><div class="skel skel-big" style="width:46%"></div>' +
     '<div class="skel skel-line" style="width:92%"></div><div class="skel skel-line" style="width:78%"></div>' +
     (big ? '<div class="skel skel-line" style="width:64%"></div>' : "") + "</div>";
 }
@@ -857,7 +928,7 @@ function attachDeckDrag(card) {
   const release = () => {
     if (!dragging) return; dragging = false;
     const fly = Math.abs(dx) > 110 || Math.abs(vel) > 0.55;
-    card.style.transition = "transform .34s cubic-bezier(.22,.8,.32,1),opacity .3s";
+    card.style.transition = "transform .55s var(--spring),opacity .3s";
     if (fly) {
       const dir = (dx || vel) >= 0 ? 1 : -1;
       card.style.transform = `translateX(${dir * (innerWidth * 0.7 + 200)}px) rotate(${dir * 22}deg)`;
@@ -905,7 +976,7 @@ function attachSwipeHide(wrapEl, name) {
     if (!active) return; active = false;
     if (!horiz) return;
     const w = wrapEl.offsetWidth;
-    card.style.transition = "transform .3s cubic-bezier(.22,.8,.32,1)";
+    card.style.transition = "transform .5s var(--spring)";
     if (dx < -Math.min(140, w * 0.45)) {
       card.style.transform = `translateX(${-w - 40}px)`;
       const h = wrapEl.offsetHeight;
@@ -959,7 +1030,7 @@ addEventListener("scroll", () => {
   addEventListener("touchend", () => {
     if (!pulling) return; pulling = false;
     const el = ptr();
-    el.style.transition = "transform .45s cubic-bezier(.34,1.56,.64,1)";
+    el.style.transition = "transform .6s var(--spring-bouncy)";
     if (dist > 72) {
       el.style.transform = "translateX(-50%) translateY(116px)"; el.classList.add("spin");
       rankPets(true); renderShelter();
@@ -1462,13 +1533,16 @@ function rankPets(instant) {
   const pref = { species: $("pSpecies").value, trait: $("pTrait").value,
                  budget: Math.max(0, Number($("pBudget").value) || 0) };
   const ranked = DEMO_PETS.map(pet => ({ pet, score: scorePet(pet, pref) }))
-                          .sort((a, b) => b.score.total - a.score.total);
+                          .sort((a, b) => ($("urgentFirst") && $("urgentFirst").checked)
+      ? (NEED_WEIGHT[b.pet.need] - NEED_WEIGHT[a.pet.need] || b.score.total - a.score.total)
+      : b.score.total - a.score.total);
   if (instant || REDUCED) { renderPets(ranked); return; }
   $("petGrid").innerHTML = [0,1,2].map(() =>
     '<div class="card">' + skeletonHTML(true) + "</div>").join("");
   setTimeout(() => { renderPets(ranked); $("petGrid").classList.add("fade-in"); }, FX_DELAY);
 }
 $("matchBtn").addEventListener("click", () => rankPets(false));
+$("urgentFirst").addEventListener("change", () => rankPets(true));
 rankPets(true); // initial ranking with default preferences
 
 function renderShelter() {
@@ -1523,12 +1597,12 @@ $("copyBtn").addEventListener("click", async () => {
 generateCopy();
 /* ---------- Tab navigation + language ---------- */
 let LANG = "en";
-const ZH = {"Home": "首页", "Photo": "照片", "Need": "需求", "Match": "匹配", "Copy": "文案", "Cost": "成本", "Photo Makeover": "照片优化", "Need Score": "需求评分", "Sponsor Match": "捐赠匹配", "Shelter": "收容所", "Copy Generator": "文案生成", "PROTOTYPE · DEMO": "原型 · 演示", "For PetFinder.my shelters & pet owners · Malaysia": "面向 PetFinder.my 收容所与宠物主人 · 马来西亚", "Every pet deserves a listing": "每只宠物都值得一个", "that gets them home.": "能让它回家的主页。", "Try the photo makeover →": "试试照片优化 →", "Sponsor a pet": "资助一只宠物", "Shelter board": "收容所榜单", "Pet owner makeover": "主人照片优化", "Upload a photo: real in-browser ML checks it and scores its appeal, with concrete fixes.": "上传照片：浏览器内真实 ML 检查并评分，给出具体改进建议。", "Tell us your preferences; we rank demo sample pets by fit": "告诉我们偏好；我们按契合度与需求为演示宠物排序，并说明理由。", "Free priority board: which long-waiting pets to feature first, and where funds go.": "免费优先级榜：先推广哪些久待宠物，资金流向哪里。", "How it works": "运作方式", "Owners pay a small fee (illustrative": "主人付一笔小费（演示价", "RM9 demo price": "RM9", ") for an AI photo check + listing copy makeover. That revenue is pooled and directed — using an ML “long-wait risk / need score” — to shelter pets who have waited the longest.": "）做 AI 照片检查 + 文案优化。收益汇入资金池，按 ML「久待风险 / 需求评分」分配给等待最久的收容所宠物。", "Donors are matched to the pets who need them most. Shelters see a free priority board. Runs almost entirely in your browser: near-zero running cost.": "捐赠者匹配到最需要帮助的宠物；收容所免费看优先级榜。几乎全在浏览器运行，成本近零。", "Prototype for a Kaggle PetFinder.my project. Sample pets, prices and goals marked “demo” are illustrative — not real listings. No payment is collected anywhere on this page.": "Kaggle PetFinder.my 参赛原型。标「demo」的示例宠物、价格与目标均为示意，非真实上架；本页不收取任何付款。", "real ML, in your browser": "浏览器内真实 ML", "Your photo never leaves this device. TensorFlow.js + MobileNet (loaded from a CDN on demand) classify the image; canvas pixel statistics measure brightness, contrast, sharpness and subject size. Together they form a Photo Appeal Score.": "照片不离开本设备。TensorFlow.js + MobileNet（按需 CDN 加载）分类图片；画布像素统计测亮度、对比度、清晰度与主体大小，合成照片吸引力评分。", "Drop a pet photo here": "把宠物照片拖到这里", "or choose a file (JPG/PNG).": "或选择文件（JPG/PNG）。", "No photo handy? The statistics + classifier only run on a real image you provide — we don't fake a result.": "没照片？统计与分类只对你提供的真实图片运行——我们不造假结果。", "Preview will appear here.": "预览将显示在这里。", "Run MobileNet classifier (CDN)": "运行 MobileNet 分类（CDN）", "PHOTO APPEAL SCORE (from measured image statistics)": "照片吸引力评分（实测图像统计）", "Upload a photo to compute brightness, contrast, sharpness (Laplacian variance) and subject occupancy — all measured from its actual pixels.": "上传照片计算亮度、对比度、清晰度（Laplacian 方差）与主体占比——全部实测像素。", "How to improve this photo": "如何改进这张照片", "Tips appear after analysis, based on the measured values.": "分析后按实测值给出建议。", "trained model, if provided": "已训练模型", "Type": "类型", "Age (months)": "年龄（月）", "Gender": "性别", "Vaccinated": "已接种", "Dewormed": "已驱虫", "Sterilized": "已绝育", "Health": "健康", "Adoption fee (RM)": "领养费（RM）", "Number of photos (PhotoAmt)": "照片数量", "Maturity size": "成年体型", "Fur length": "毛长", "Quantity (pets in listing)": "数量（同帖宠物数）", "Pet name (blank if unnamed)": "宠物名（无名留空）", "Mixed breed (second breed present)?": "混种？", "Main colour (dataset colour ID 1–7)": "主色（数据集颜色 ID 1–7）", "Second colour (0 = none)": "第二色（0=无）", "Third colour (0 = none)": "第三色（0=无）", "Number of videos (VideoAmt)": "视频数量", "Listing description (feeds text statistics + TF-IDF text model)": "上架描述（喂给文本统计 + TF-IDF 模型）", "Compute Need Score": "计算需求评分", "Load model.json manually…": "手动加载 model.json…", "demo sample pets": "演示示例宠物", "Species preference": "物种偏好", "Personality you love": "喜欢的性格", "Your budget (RM, one-off demo)": "你的预算（RM，演示）", "Rank my matches": "为我排序匹配", "Formula: 40% trait cosine + 25% species + 20% budget fit + 15% need level.": "公式：40% 性格余弦 + 25% 物种 + 20% 预算契合 + 15% 需求等级。", "demo board": "演示榜单", "Priority": "优先级", "Pet (demo)": "宠物（演示）", "Need level": "需求等级", "Demo goal": "演示目标", "Use": "用途", "Suggested action": "建议动作", "template-based · zero API cost": "模板生成 · 零 API 成本", "Pet name": "宠物名", "Species": "物种", "Personality (comma-separated)": "性格（逗号分隔）", "Goal (RM)": "目标（RM）", "Funds used for": "资金用途", "Generate copy": "生成文案", "Copy to clipboard": "复制到剪贴板", "Generated listing copy (template-based — review before posting)": "生成的文案（模板式——发布前请检查）", "Why this costs almost nothing to run": "为什么运行成本近乎为零", "No preference": "无偏好", "Cat": "猫", "Dog": "狗", "Cuddly": "黏人", "Calm": "安静", "Playful": "好玩", "Gentle": "温顺", "Independent": "独立", "Energetic": "精力旺盛", "High": "高", "Elevated": "较高", "Moderate": "中等", "Lower": "较低", "Food": "食物", "Vet care": "兽医护理", "Food & vet care": "食物与兽医护理", "e.g. Mimi": "如 Mimi", "e.g. Gentle, litter-trained, loves sunny windows…": "如：温顺、会用猫砂、爱晒太阳…", "Brightness (mean luminance)":"亮度（平均明度）","Contrast (luminance σ)":"对比度（明度 σ）",
+const ZH = {"Home": "首页", "Photo": "照片", "Need": "需求", "Match": "匹配", "Copy": "文案", "Cost": "成本", "Photo Makeover": "照片优化", "Need Score": "需求评分", "Sponsor Match": "捐赠匹配", "Shelter": "收容所", "Copy Generator": "文案生成", "PROTOTYPE · DEMO": "原型 · 演示", "For PetFinder.my shelters & pet owners · Malaysia": "面向 PetFinder.my 收容所与宠物主人 · 马来西亚", "Every pet deserves a listing": "每只宠物都值得一个", "that gets them home.": "能让它回家的主页。", "Try the photo makeover →": "试试照片优化 →", "Sponsor a pet": "资助一只宠物", "Shelter board": "收容所榜单", "Pet owner makeover": "主人照片优化", "Upload a photo: real in-browser ML checks it and scores its appeal, with concrete fixes.": "上传照片：浏览器内真实 ML 检查并评分，给出具体改进建议。", "Tell us your preferences; we rank demo sample pets by fit": "告诉我们偏好；我们按契合度与需求为演示宠物排序，并说明理由。", "Free priority board: which long-waiting pets to feature first, and where funds go.": "免费优先级榜：先推广哪些久待宠物，资金流向哪里。", "How it works": "运作方式", "Owners pay a small fee (illustrative": "主人付一笔小费（演示价", "RM9 demo price": "RM9", ") for an AI photo check + listing copy makeover. That revenue is pooled and directed — using an ML “long-wait risk / need score” — to shelter pets who have waited the longest.": "）做 AI 照片检查 + 文案优化。收益汇入资金池，按 ML「久待风险 / 需求评分」分配给等待最久的收容所宠物。", "Donors are matched to the pets who need them most. Shelters see a free priority board. Runs almost entirely in your browser: near-zero running cost.": "捐赠者匹配到最需要帮助的宠物；收容所免费看优先级榜。几乎全在浏览器运行，成本近零。", "Prototype for a Kaggle PetFinder.my project. Sample pets, prices and goals marked “demo” are illustrative — not real listings. No payment is collected anywhere on this page.": "Kaggle PetFinder.my 参赛原型。标「demo」的示例宠物、价格与目标均为示意，非真实上架；本页不收取任何付款。", "real ML, in your browser": "浏览器内真实 ML", "Your photo never leaves this device. TensorFlow.js + MobileNet (loaded from a CDN on demand) classify the image; canvas pixel statistics measure brightness, contrast, sharpness and subject size. Together they form a Photo Appeal Score.": "照片不离开本设备。TensorFlow.js + MobileNet（按需 CDN 加载）分类图片；画布像素统计测亮度、对比度、清晰度与主体大小，合成照片吸引力评分。", "Drop a pet photo here": "把宠物照片拖到这里", "or choose a file (JPG/PNG).": "或选择文件（JPG/PNG）。", "No photo handy? The statistics + classifier only run on a real image you provide — we don't fake a result.": "没照片？统计与分类只对你提供的真实图片运行——我们不造假结果。", "Preview will appear here.": "预览将显示在这里。", "Run MobileNet classifier (CDN)": "运行 MobileNet 分类（CDN）", "PHOTO APPEAL SCORE (from measured image statistics)": "照片吸引力评分（实测图像统计）", "Upload a photo to compute brightness, contrast, sharpness (Laplacian variance) and subject occupancy — all measured from its actual pixels.": "上传照片计算亮度、对比度、清晰度（Laplacian 方差）与主体占比——全部实测像素。", "How to improve this photo": "如何改进这张照片", "Tips appear after analysis, based on the measured values.": "分析后按实测值给出建议。", "trained model, if provided": "已训练模型", "Type": "类型", "Age (months)": "年龄（月）", "Gender": "性别", "Vaccinated": "已接种", "Dewormed": "已驱虫", "Sterilized": "已绝育", "Health": "健康", "Adoption fee (RM)": "领养费（RM）", "Number of photos (PhotoAmt)": "照片数量", "Maturity size": "成年体型", "Fur length": "毛长", "Quantity (pets in listing)": "数量（同帖宠物数）", "Pet name (blank if unnamed)": "宠物名（无名留空）", "Mixed breed (second breed present)?": "混种？", "Main colour (dataset colour ID 1–7)": "主色（数据集颜色 ID 1–7）", "Second colour (0 = none)": "第二色（0=无）", "Third colour (0 = none)": "第三色（0=无）", "Number of videos (VideoAmt)": "视频数量", "Listing description (feeds text statistics + TF-IDF text model)": "上架描述（喂给文本统计 + TF-IDF 模型）", "Compute Need Score": "计算需求评分", "Load model.json manually…": "手动加载 model.json…", "demo sample pets": "演示示例宠物", "Species preference": "物种偏好", "Personality you love": "喜欢的性格", "Your budget (RM, one-off demo)": "你的预算（RM，演示）", "Rank my matches": "为我排序匹配", "Urgent first": "紧急优先", "Formula: 40% trait cosine + 25% species + 20% budget fit + 15% need level.": "公式：40% 性格余弦 + 25% 物种 + 20% 预算契合 + 15% 需求等级。", "demo board": "演示榜单", "Priority": "优先级", "Pet (demo)": "宠物（演示）", "Need level": "需求等级", "Demo goal": "演示目标", "Use": "用途", "Suggested action": "建议动作", "template-based · zero API cost": "模板生成 · 零 API 成本", "Pet name": "宠物名", "Species": "物种", "Personality (comma-separated)": "性格（逗号分隔）", "Goal (RM)": "目标（RM）", "Funds used for": "资金用途", "Generate copy": "生成文案", "Copy to clipboard": "复制到剪贴板", "Generated listing copy (template-based — review before posting)": "生成的文案（模板式——发布前请检查）", "Why this costs almost nothing to run": "为什么运行成本近乎为零", "No preference": "无偏好", "Cat": "猫", "Dog": "狗", "Cuddly": "黏人", "Calm": "安静", "Playful": "好玩", "Gentle": "温顺", "Independent": "独立", "Energetic": "精力旺盛", "High": "高", "Elevated": "较高", "Moderate": "中等", "Lower": "较低", "Food": "食物", "Vet care": "兽医护理", "Food & vet care": "食物与兽医护理", "e.g. Mimi": "如 Mimi", "e.g. Gentle, litter-trained, loves sunny windows…": "如：温顺、会用猫砂、爱晒太阳…", "Brightness (mean luminance)":"亮度（平均明度）","Contrast (luminance σ)":"对比度（明度 σ）",
 "Sharpness (Laplacian variance)":"清晰度（Laplacian 方差）","Subject occupancy (approx.)":"主体占比（近似）",
 "Model metrics":"模型指标（model.json 报告值）",
 "Biggest drivers for this pet":"这只宠物的主要驱动因素","match":"匹配度","Need level":"需求等级",
 "Demo goal":"演示目标","Sponsor":"资助","Write copy":"写文案","DEMO SAMPLE":"演示示例",
-"Generated copy will appear here…": "生成的文案将显示在这里…", "Hide ✕": "隐藏 ✕", "Undo": "撤销", "Deck finished — full ranked list below.": "牌组翻完了——完整排序在下方。", "↺ Restart deck": "↺ 重翻牌组", "Drag the top card sideways to flick through matches — full list below stays put.": "横拖顶卡甩着翻匹配——下方完整列表不动。", "Analysing pixels…": "正在分析像素…","Questions, answered plainly":"常见问题，直说","Where does the RM9 go?":"RM9 去哪了？","RM9 is an illustrative demo price and no payment is collected on this page. In the model, 70% of makeover revenue enters a sponsorship pool allocated by Need Score to shelter pets, and 30% covers operations.":"RM9 是演示价，本页不收取任何付款。模型中 70% 的优化收入进入按需求评分分配给收容所宠物的资助池，30% 覆盖运营。","How accurate is the Need Score?":"需求评分有多准？","Validation ROC-AUC is 0.707 for predicting a wait of 31+ days. It prioritises help toward long-waiting pets; it is not a guarantee about any individual pet, and shelters can override it.":"预测等待 31 天以上的验证 ROC-AUC 为 0.707。它把帮助优先给久待宠物；不是对任何单只宠物的保证，收容所可覆盖它。","Why RM0 per 1,000 users?":"为什么每 1000 用户 RM0？","Static hosting plus browser-side inference: first load is about 87 KB, so 1,000 cold-cache users use roughly 87 MB of free-tier bandwidth. No server and no per-call API means hosting plus inference stays RM0 per 1,000 monthly users.":"静态托管 + 浏览器端推理：首载约 87 KB，1000 个冷缓存用户约用 87 MB 免费额度带宽。无服务器、无按次 API，托管+推理每 1000 月活用户保持 RM0。","Upload background":"上传背景","Reset default":"恢复默认","RM9 pricing model (demo): owners fund a makeover; revenue goes to the longest-waiting shelter pets, ranked by Need Score (ROC-AUC 0.707).":"RM9 定价模型（演示）：主人付费优化，收益按需求评分（ROC-AUC 0.707）给等待最久的收容所宠物。","Photos on-device":"照片不离设备","Photo score + fixes, in-browser.":"浏览器内照片评分 + 改进建议。","DEMO SAMPLE pets, ranked by fit + need.":"演示示例宠物，按契合 + 需求排序。","Who to feature first.":"先推广谁。","DEMO SAMPLE pets · No payment taken.":"演示示例宠物 · 不收取付款。","real ML":"真实 ML","On-device: MobileNet + pixel stats → Appeal Score.":"设备端：MobileNet + 像素统计 → 吸引力评分。","Drop a pet photo":"把宠物照片拖到这里","or choose a file.":"或选择文件。","Real photos only — no fake results.":"只用真实照片——不造假。","Run MobileNet (~17 MB)":"运行 MobileNet（~17 MB）","First run downloads ~17 MB. Offline: stats still work.":"首次下载 ~17 MB。离线时统计仍可用。","PHOTO APPEAL SCORE":"照片吸引力评分","Upload to measure brightness, contrast, sharpness, subject size.":"上传后测亮度、对比度、清晰度、主体大小。","Tips appear after analysis.":"分析后给出建议。","Long-wait risk, trained model, run in-browser. No model = no score.":"久待风险，已训练模型，浏览器内运行。无模型 = 无评分。","Photos":"照片数","Videos":"视频数","Quantity":"数量","Breed":"品种","Mixed breed?":"混种？","Colour 1":"颜色 1","Colour 2":"颜色 2","Colour 3":"颜色 3","State":"州","Listing description":"上架描述","characters":"字符","Six DEMO SAMPLE pets, ranked by fit + need.":"六只演示示例宠物，按契合 + 需求排序。","40% trait · 25% species · 20% budget · 15% need":"40% 性格 · 25% 物种 · 20% 预算 · 15% 需求","Budget (RM, demo)":"预算（RM，演示）","Demo board, ranked by need.":"演示榜单，按需求排序。","RM9 pool funds this list top-down.":"RM9 资金池自上而下资助此榜。","Drag the top card to flick through matches.":"横拖顶卡翻看匹配。","zero API cost":"零 API 成本","Templates, no LLM. Edit → generate → copy.":"模板生成，无 LLM。编辑 → 生成 → 复制。","Generated copy":"生成的文案","Near-zero running cost":"运行成本近乎为零","Measured live, 2026-12-18. No server, no per-call API.":"2026-12-18 线上实测。无服务器、无按次 API。","FAQ":"常见问题","Demo price, no payment taken. 70% to the Need-Score sponsorship pool, 30% operations.":"演示价，不收款。70% 进需求评分资助池，30% 运营。","ROC-AUC 0.707 (wait of 31+ days). Prioritises help, not a guarantee; shelters can override.":"ROC-AUC 0.707（等待 31 天以上）。只排优先级，非保证；收容所可覆盖。","Prototype · DEMO SAMPLE pets, RM9 + goals illustrative · No payment · Scores are estimates, not guarantees.":"原型 · 演示示例宠物、RM9 与目标均为示意 · 不收款 · 评分为估计，非保证。","First load ~90 KB":"首载 ~90 KB","First load ~90 KB → 1,000 cold users ≈ 89 MB free bandwidth. No server, no API: RM0 per 1,000 users.":"首载 ~90 KB → 1000 冷用户约 89 MB 免费带宽。无服务器、无 API：每 1000 用户 RM0。","Shelter dashboard":"收容所榜单","Need Score calculator":"需求评分计算器","Fundraising copy generator":"募捐文案生成器","Male":"雄","Female":"雌","Mixed group":"混合组","Yes":"是","No":"否","Not sure":"不确定","Healthy":"健康","Minor injury":"轻伤","Serious injury":"重伤","Not specified":"未注明","Small":"小","Medium":"中","Large":"大","Extra large":"特大","Short":"短","Long":"长","First load: ~90 KB":"首载：~90 KB","Per 1,000 users: RM0":"每 1000 用户：RM0","Browser-side ML":"浏览器端 ML","No APIs":"无 API","gzip. Repeat visits use cache.":"gzip。重复访问走缓存。","1,000 cold visits ≈":"1000 次冷访问约","of free GitHub Pages bandwidth (~0.089% of 100 GB/month). Hosting:":"免费 GitHub Pages 带宽（100 GB/月的 ~0.089%）。托管：","Need Score runs on-device:":"需求评分在设备端运行：","zero server compute":"零服务器计算","MobileNet optional, ~17.2 MB from free CDNs on first click. Photos never leave the device.":"MobileNet 可选，首次点击从免费 CDN 下载 ~17.2 MB。照片不离设备。","Template copy =":"模板文案 =","Retraining takes seconds on free resources. Future payments would go":"免费资源数秒重训。未来付款将","directly to the shelter":"直达收容所","via a licensed provider (fees TBC).":"经持牌支付商（费用待确认）。","Preview will appear here.":"预览将显示在这里。",". MobileNet optional, ~17.2 MB from free CDNs on first click. Photos never leave the device.":"。MobileNet 可选，首次点击从免费 CDN 下载 ~17.2 MB。照片不离设备。",". Retraining takes seconds on free resources. Future payments would go":"。免费资源数秒重训。未来付款将","Model metrics":"模型指标"};
+"Generated copy will appear here…": "生成的文案将显示在这里…", "Hide ✕": "隐藏 ✕", "Undo": "撤销", "Deck finished — full ranked list below.": "牌组翻完了——完整排序在下方。", "↺ Restart deck": "↺ 重翻牌组", "Drag the top card sideways to flick through matches — full list below stays put.": "横拖顶卡甩着翻匹配——下方完整列表不动。", "Analysing pixels…": "正在分析像素…","Questions, answered plainly":"常见问题，直说","Where does the RM9 go?":"RM9 去哪了？","RM9 is an illustrative demo price and no payment is collected on this page. In the model, 70% of makeover revenue enters a sponsorship pool allocated by Need Score to shelter pets, and 30% covers operations.":"RM9 是演示价，本页不收取任何付款。模型中 70% 的优化收入进入按需求评分分配给收容所宠物的资助池，30% 覆盖运营。","How accurate is the Need Score?":"需求评分有多准？","Validation ROC-AUC is 0.707 for predicting a wait of 31+ days. It prioritises help toward long-waiting pets; it is not a guarantee about any individual pet, and shelters can override it.":"预测等待 31 天以上的验证 ROC-AUC 为 0.707。它把帮助优先给久待宠物；不是对任何单只宠物的保证，收容所可覆盖它。","Why RM0 per 1,000 users?":"为什么每 1000 用户 RM0？","Static hosting plus browser-side inference: first load is about 87 KB, so 1,000 cold-cache users use roughly 87 MB of free-tier bandwidth. No server and no per-call API means hosting plus inference stays RM0 per 1,000 monthly users.":"静态托管 + 浏览器端推理：首载约 87 KB，1000 个冷缓存用户约用 87 MB 免费额度带宽。无服务器、无按次 API，托管+推理每 1000 月活用户保持 RM0。","Upload background":"上传背景","Reset default":"恢复默认","RM9 pricing model (demo): owners fund a makeover; revenue goes to the longest-waiting shelter pets, ranked by Need Score (ROC-AUC 0.707).":"RM9 定价模型（演示）：主人付费优化，收益按需求评分（ROC-AUC 0.707）给等待最久的收容所宠物。","Photos on-device":"照片不离设备","Photo score + fixes, in-browser.":"浏览器内照片评分 + 改进建议。","DEMO SAMPLE pets, ranked by fit + need.":"演示示例宠物，按契合 + 需求排序。","Who to feature first.":"先推广谁。","DEMO SAMPLE pets · No payment taken.":"演示示例宠物 · 不收取付款。","real ML":"真实 ML","On-device: MobileNet + pixel stats → Appeal Score.":"设备端：MobileNet + 像素统计 → 吸引力评分。","Drop a pet photo":"把宠物照片拖到这里","or choose a file.":"或选择文件。","Real photos only — no fake results.":"只用真实照片——不造假。","Run MobileNet (~17 MB)":"运行 MobileNet（~17 MB）","First run downloads ~17 MB. Offline: stats still work.":"首次下载 ~17 MB。离线时统计仍可用。","PHOTO APPEAL SCORE":"照片吸引力评分","Upload to measure brightness, contrast, sharpness, subject size.":"上传后测亮度、对比度、清晰度、主体大小。","Tips appear after analysis.":"分析后给出建议。","Long-wait risk, trained model, run in-browser. No model = no score.":"久待风险，已训练模型，浏览器内运行。无模型 = 无评分。","Photos":"照片数","Videos":"视频数","Quantity":"数量","Breed":"品种","Mixed breed?":"混种？","Colour 1":"颜色 1","Colour 2":"颜色 2","Colour 3":"颜色 3","State":"州","Listing description":"上架描述","characters":"字符","Six DEMO SAMPLE pets, ranked by fit + need.":"六只演示示例宠物，按契合 + 需求排序。","40% trait · 25% species · 20% budget · 15% need":"40% 性格 · 25% 物种 · 20% 预算 · 15% 需求","Budget (RM, demo)":"预算（RM，演示）","Demo board, ranked by need.":"演示榜单，按需求排序。","RM9 pool funds this list top-down.":"RM9 资金池自上而下资助此榜。","Drag the top card to flick through matches.":"横拖顶卡翻看匹配。","zero API cost":"零 API 成本","Templates, no LLM. Edit → generate → copy.":"模板生成，无 LLM。编辑 → 生成 → 复制。","Generated copy":"生成的文案","Near-zero running cost":"运行成本近乎为零","Measured live, 2026-12-18. No server, no per-call API.":"2026-12-18 线上实测。无服务器、无按次 API。","FAQ":"常见问题","Demo price, no payment taken. 70% to the Need-Score sponsorship pool, 30% operations.":"演示价，不收款。70% 进需求评分资助池，30% 运营。","ROC-AUC 0.707 (wait of 31+ days). Prioritises help, not a guarantee; shelters can override.":"ROC-AUC 0.707（等待 31 天以上）。只排优先级，非保证；收容所可覆盖。","Prototype · DEMO SAMPLE pets, RM9 + goals illustrative · No payment · Scores are estimates, not guarantees.":"原型 · 演示示例宠物、RM9 与目标均为示意 · 不收款 · 评分为估计，非保证。","First load ~93 KB":"首载 ~93 KB","First load ~93 KB → 1,000 cold users ≈ 93 MB free bandwidth. No server, no API: RM0 per 1,000 users.":"首载 ~93 KB → 1000 冷用户约 89 MB 免费带宽。无服务器、无 API：每 1000 用户 RM0。","Shelter dashboard":"收容所榜单","Need Score calculator":"需求评分计算器","Fundraising copy generator":"募捐文案生成器","Male":"雄","Female":"雌","Mixed group":"混合组","Yes":"是","No":"否","Not sure":"不确定","Healthy":"健康","Minor injury":"轻伤","Serious injury":"重伤","Not specified":"未注明","Small":"小","Medium":"中","Large":"大","Extra large":"特大","Short":"短","Long":"长","First load: ~93 KB":"首载：~93 KB","Per 1,000 users: RM0":"每 1000 用户：RM0","Browser-side ML":"浏览器端 ML","No APIs":"无 API","gzip. Repeat visits use cache.":"gzip。重复访问走缓存。","1,000 cold visits ≈":"1000 次冷访问约","of free GitHub Pages bandwidth (~0.093% of 100 GB/month). Hosting:":"免费 GitHub Pages 带宽（100 GB/月的 ~0.093%）。托管：","Need Score runs on-device:":"需求评分在设备端运行：","zero server compute":"零服务器计算","MobileNet optional, ~17.2 MB from free CDNs on first click. Photos never leave the device.":"MobileNet 可选，首次点击从免费 CDN 下载 ~17.2 MB。照片不离设备。","Template copy =":"模板文案 =","Retraining takes seconds on free resources. Future payments would go":"免费资源数秒重训。未来付款将","directly to the shelter":"直达收容所","via a licensed provider (fees TBC).":"经持牌支付商（费用待确认）。","Preview will appear here.":"预览将显示在这里。",". MobileNet optional, ~17.2 MB from free CDNs on first click. Photos never leave the device.":"。MobileNet 可选，首次点击从免费 CDN 下载 ~17.2 MB。照片不离设备。",". Retraining takes seconds on free resources. Future payments would go":"。免费资源数秒重训。未来付款将","Model metrics":"模型指标"};
 function showPage(id) {
   document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + id));
   document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("active", a.dataset.nav === id));
