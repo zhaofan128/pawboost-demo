@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f1e9">
 <title>PawBoost — AI Listing Makeover &amp; Sponsor Match (Prototype)</title>
 <meta name="description" content="Prototype: browser-side photo makeover, need-score model, and sponsor matching for long-waiting shelter pets. Demo data is labelled.">
 <!-- PawBoost single-file prototype, tabbed UI (EN/中文). Optional CDN only for
@@ -211,8 +212,8 @@
   .fade-in{animation:fade .38s cubic-bezier(.22,.8,.32,1)}
   /* floating label + error shake */
   .fx label{transition:transform .2s cubic-bezier(.22,.8,.32,1),color .2s;transform-origin:0 100%}
-  .fx:focus-within label{transform:translateY(-3px) scale(.82);color:#3D7BFF}
-  .fx input:focus,.fx select:focus,.fx textarea:focus{border-color:#3D7BFF;box-shadow:0 0 0 4px rgba(61,123,255,.16)}
+  .fx:focus-within label{transform:translateY(-3px) scale(.82);color:#0f766e}
+  .fx input:focus,.fx select:focus,.fx textarea:focus{border-color:#0f766e;box-shadow:0 0 0 4px rgba(15,118,110,.16)}
   .fx.err input,.fx.err select{border-color:var(--bad);box-shadow:0 0 0 4px rgba(179,38,30,.14)}
   .fx.err label{color:var(--bad)}
   .fx-msg{display:none;color:var(--bad);font-size:12.5px;font-weight:650;margin-top:5px}
@@ -252,6 +253,113 @@
   #ptr.spin span{display:inline-block;animation:ptrSpin .7s linear infinite}
   @keyframes ptrSpin{to{transform:rotate(360deg)}}
   body{overscroll-behavior-y:contain}
+
+  /* ---- Phase 7 (2026-12-17): iOS liquid glass + alignment system ----
+     Spacing scale: page gutter 16, card pad 20/16, gaps 12-16, sections 32.
+     Radius scale: cards 20, hero 28, inputs 14, pills 999. Glass <=5 blocks:
+     header, tab bar, lens, language menu. */
+  :root{--bg:#f6f1e9;--card:#ffffff;--radius:20px;--gutter:16px}
+  body{padding-bottom:calc(96px + env(safe-area-inset-bottom));font-size:16px;
+    font-family:-apple-system,"SF Pro Text","PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+    background:radial-gradient(560px 380px at 88% -60px,rgba(245,166,35,.16),transparent 65%),
+      radial-gradient(640px 420px at -120px 240px,rgba(15,118,110,.08),transparent 65%),var(--bg)}
+  .wrap{padding:0 var(--gutter) 40px}
+  .top-inner{position:relative;padding:10px var(--gutter)}
+  header.top{background:rgba(250,245,238,.68);backdrop-filter:blur(20px) saturate(1.8);
+    -webkit-backdrop-filter:blur(20px) saturate(1.8);border-bottom:1px solid rgba(255,255,255,.65)}
+  header.top.scrolled{background:rgba(250,245,238,.78);backdrop-filter:blur(20px) saturate(1.8);
+    -webkit-backdrop-filter:blur(20px) saturate(1.8)}
+  .logo{display:flex;align-items:center;gap:0;line-height:1}.logo .badge{margin-left:8px}
+  .badge{padding:4px 11px;line-height:1.35}
+  #langBtn{min-height:36px;padding:7px 16px}
+  /* language menu: grows out of its button */
+  #langMenu{position:absolute;right:var(--gutter);top:calc(100% + 8px);z-index:70;width:172px;padding:6px;
+    border-radius:999px;background:rgba(255,253,249,.86);backdrop-filter:blur(20px) saturate(1.8);
+    -webkit-backdrop-filter:blur(20px) saturate(1.8);border:1px solid rgba(255,255,255,.75);
+    box-shadow:0 18px 44px rgba(94,52,14,.22),inset 0 1px 0 rgba(255,255,255,.9);
+    transform-origin:calc(100% - 36px) 0;transform:scale(.6) translateY(-8px);opacity:0;pointer-events:none;
+    transition:transform .38s cubic-bezier(.34,1.45,.64,1),opacity .16s,border-radius .38s}
+  #langMenu.open{transform:scale(1) translateY(0);opacity:1;pointer-events:auto;border-radius:20px}
+  #langMenu button{width:100%;justify-content:space-between;background:transparent;color:var(--ink);
+    box-shadow:none;padding:10px 14px;border-radius:14px;font-weight:600;opacity:0;transform:translateY(4px);
+    transition:opacity .2s .12s,transform .2s .12s,background .15s}
+  #langMenu.open button{opacity:1;transform:none}
+  #langMenu button:hover{background:rgba(255,240,221,.9);filter:none;transform:none;box-shadow:none}
+  #langMenu button .tick{visibility:hidden;color:var(--teal);font-weight:850}
+  #langMenu button.sel{color:var(--brand-dark);font-weight:800}
+  #langMenu button.sel .tick{visibility:visible}
+  /* liquid-glass floating tab bar */
+  nav.tabs{left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));height:62px;
+    padding:5px;border-radius:999px;gap:0;touch-action:none;
+    background:rgba(255,252,246,.55);backdrop-filter:blur(20px) saturate(1.8);
+    -webkit-backdrop-filter:blur(20px) saturate(1.8);
+    border:1px solid rgba(255,255,255,.65);
+    box-shadow:0 16px 40px rgba(94,52,14,.20),inset 0 1px 0 rgba(255,255,255,.85),
+      inset 0 -1px 0 rgba(255,255,255,.35)}
+  nav.tabs .lens{position:absolute;top:5px;bottom:5px;left:0;width:52px;border-radius:999px;z-index:0;
+    pointer-events:none;will-change:transform;
+    background:linear-gradient(135deg,rgba(255,255,255,.58),rgba(255,255,255,.16) 45%,rgba(255,214,170,.30));
+    backdrop-filter:blur(4px) saturate(1.9) brightness(1.06);
+    -webkit-backdrop-filter:blur(4px) saturate(1.9) brightness(1.06);
+    border:1px solid rgba(255,255,255,.78);
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -8px 14px rgba(232,100,30,.10),
+      0 6px 18px rgba(94,52,14,.14)}
+  nav.tabs a{position:relative;z-index:1;-webkit-user-drag:none;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:1px;padding:0;border-radius:999px;color:#8a7a68;font-size:10px;
+    font-weight:600;line-height:1.15;-webkit-tap-highlight-color:transparent}
+  nav.tabs a .ic{display:block;font-size:20px;line-height:1.15;will-change:transform}
+  nav.tabs a .lb{display:block;white-space:nowrap;letter-spacing:-.01em}
+  nav.tabs a.active,nav.tabs a.near{color:var(--brand-dark);font-weight:800;background:none;box-shadow:none}
+  nav.tabs a:active{transform:none}
+  @media(min-width:761px){
+    body{padding-bottom:0}
+    nav.tabs{position:sticky;top:66px;left:auto;right:auto;bottom:auto;height:56px;
+      width:min(880px,calc(100% - 32px));margin:14px auto 0}
+    nav.tabs a{flex-direction:row;gap:6px;font-size:14px}
+    nav.tabs a .ic{display:block;font-size:16px;margin:0}
+    nav.tabs a:hover:not(.active){background:none;color:var(--brand-dark)}
+  }
+  /* type + cards + alignment */
+  section{margin-top:32px;scroll-margin-top:76px}
+  section>h2{font-size:28px;font-weight:700;line-height:1.25;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .hero h1{font-size:clamp(30px,5.5vw,42px);font-weight:700}
+  .hero p.lead{font-size:16px}
+  .card{padding:20px;border-color:rgba(228,205,176,.55)}
+  .grid2,.grid3{gap:14px}
+  .entries{gap:14px}
+  .entry{overflow:hidden;border-radius:20px}
+  label{font-size:13px;margin:14px 0 6px}
+  input,select,textarea{border-radius:14px;padding:12px 14px}
+  .stat{align-items:baseline}
+  .stat b{text-align:right;font-variant-numeric:tabular-nums}
+  .stat:last-child{border-bottom:0}
+  td,th{font-variant-numeric:tabular-nums}
+  input[type=number],.match-score,.score-big,.badge{font-variant-numeric:tabular-nums}
+  .pet-card .row{margin-top:auto;padding-top:8px}
+  .tags .tag{padding:4px 11px;line-height:1.35}
+  button,.btn{min-height:44px}
+  #copyBtn{transition:transform .18s cubic-bezier(.34,1.56,.64,1),background .18s,color .18s,border-color .18s}
+  #copyBtn.copied{background:var(--teal);border-color:var(--teal);color:#fff;transform:scale(1.05)}
+  /* budget stepper */
+  .stepper{display:flex;gap:8px;align-items:stretch}
+  .stepper input{flex:1;text-align:center;font-weight:700}
+  .step-btn{flex:0 0 46px;padding:0;font-size:20px;line-height:1;color:var(--brand-dark);
+    background:rgba(255,255,255,.92);border:1.5px solid var(--line-strong);box-shadow:var(--shadow-sm)}
+  .step-btn:hover{background:var(--soft);filter:none}
+  /* FAQ accordion */
+  .faq-card{margin-top:14px}
+  .faq{border-top:1px solid var(--line)}
+  .faq:first-of-type{border-top:0}
+  .faq-q{width:100%;justify-content:space-between;background:none;color:var(--ink);box-shadow:none;
+    padding:14px 2px;font-weight:700;text-align:left}
+  .faq-q:hover{filter:none;transform:none;box-shadow:none;color:var(--brand-dark)}
+  .faq-q .chev{color:var(--muted);font-size:20px;line-height:1;transition:transform .32s cubic-bezier(.22,.8,.32,1)}
+  .faq.open .chev{transform:rotate(90deg)}
+  .faq-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .38s cubic-bezier(.22,.8,.32,1)}
+  .faq-a>div{overflow:hidden;min-height:0}
+  .faq-a p{margin:0 0 14px}
+  .faq.open .faq-a{grid-template-rows:1fr}
+  @media(max-width:760px){.card{padding:18px 16px}.hero{padding:32px 18px 24px}}
   @media(prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
     html{scroll-behavior:auto}
@@ -261,9 +369,10 @@
 <body>
 <header class="top"><div class="top-inner">
   <div class="logo">🐾 Paw<span>Boost</span> <span class="badge demo">PROTOTYPE · DEMO</span></div>
-  <button id="langBtn" class="secondary" type="button">中文</button>
+  <button id="langBtn" class="secondary" type="button" aria-haspopup="menu" aria-expanded="false">中文</button>
+<div id="langMenu" role="menu" aria-label="Language"><button type="button" role="menuitemradio" data-lang="en"><span>English</span><span class="tick">✓</span></button><button type="button" role="menuitemradio" data-lang="zh"><span>中文</span><span class="tick">✓</span></button></div>
 </div></header>
-<nav class="tabs"><a href="#home" data-nav="home"><span class="ic">🏠</span>Home</a><a href="#makeover" data-nav="makeover"><span class="ic">📸</span>Photo</a><a href="#need" data-nav="need"><span class="ic">🎯</span>Need</a><a href="#match" data-nav="match"><span class="ic">💛</span>Match</a><a href="#copy" data-nav="copy"><span class="ic">✍️</span>Copy</a><a href="#cost" data-nav="cost"><span class="ic">🧾</span>Cost</a></nav>
+<nav class="tabs" aria-label="PawBoost sections"><span class="lens" aria-hidden="true"></span><a href="#home" data-nav="home"><span class="ic">🏠</span><span class="lb">Home</span></a><a href="#makeover" data-nav="makeover"><span class="ic">📸</span><span class="lb">Photo</span></a><a href="#need" data-nav="need"><span class="ic">🎯</span><span class="lb">Need</span></a><a href="#match" data-nav="match"><span class="ic">💛</span><span class="lb">Match</span></a><a href="#copy" data-nav="copy"><span class="ic">✍️</span><span class="lb">Copy</span></a><a href="#cost" data-nav="cost"><span class="ic">🧾</span><span class="lb">Cost</span></a></nav>
 <div class="wrap">
 <div class="page active" id="page-home"><div class="hero">
     <span class="badge">For PetFinder.my shelters &amp; pet owners · Malaysia</span>
@@ -272,7 +381,7 @@
       check + listing copy makeover. That revenue is pooled and directed — using an ML
       “long-wait risk / need score” — to shelter pets who have waited the longest.</p>
     <div class="chips"><span class="badge">Need model AUC 0.707</span>
-      <span class="badge">First load ~82 KB</span><span class="badge">RM0 / 1,000 users</span>
+      <span class="badge">First load ~87 KB</span><span class="badge">RM0 / 1,000 users</span>
       <span class="badge">Photos stay on-device</span></div>
     <div class="row" style="justify-content:center">
       <a class="btn" href="#makeover" data-nav="makeover">Try the photo makeover →</a></div>
@@ -463,13 +572,13 @@
     <p class="sub">Measured on the live demo, 2026-12-17 (curl, actual transfer bytes).
       Static hosting + browser-side inference: no server, no per-call API.</p>
     <div class="grid3">
-      <div class="card"><h3 style="margin-top:0">First load: ~82 KB</h3>
-        <p class="small">index.html 88,914 B → <b>~30.0 KB</b> gzip;
-        model.json 145,251 B → <b>52,482 B</b> gzip on the wire. Total first load <b>~82 KB</b>
+      <div class="card"><h3 style="margin-top:0">First load: ~87 KB</h3>
+        <p class="small">index.html 105,542 B → <b>~34.6 KB</b> gzip;
+        model.json 145,251 B → <b>52,837 B</b> gzip on the wire. Total first load <b>~87 KB</b>
         (GitHub Pages serves gzip; repeat visits use cache).</p></div>
       <div class="card"><h3 style="margin-top:0">Per 1,000 monthly users: RM0</h3>
-        <p class="small">1,000 cold-cache visits = <b>~82 MB</b> of GitHub Pages bandwidth —
-        <b>~0.082%</b> of the free 100 GB/month soft limit (~1.22M visits/month to reach it).
+        <p class="small">1,000 cold-cache visits = <b>~87 MB</b> of GitHub Pages bandwidth —
+        <b>~0.087%</b> of the free 100 GB/month soft limit (~1.14M visits/month to reach it).
         Hosting cost per 1,000 MAU: <b>RM0</b>.</p></div>
       <div class="card"><h3 style="margin-top:0">Browser-side ML</h3>
         <p class="small">Need Score inference runs on the visitor's device: <b>zero server compute</b>.
@@ -485,6 +594,14 @@
       <div class="card"><h3 style="margin-top:0">Model retraining</h3>
         <p class="small">Logistic regression retrains in seconds on free resources
         (Kaggle notebooks). Main effort is data hygiene, not compute.</p></div>
+    </div>
+    <div class="card faq-card"><h3 style="margin-top:0">Questions, answered plainly</h3>
+      <div class="faq"><button type="button" class="faq-q" aria-expanded="false"><span>Where does the RM9 go?</span><span class="chev">›</span></button>
+        <div class="faq-a"><div><p class="small">RM9 is an illustrative demo price and no payment is collected on this page. In the model, 70% of makeover revenue enters a sponsorship pool allocated by Need Score to shelter pets, and 30% covers operations.</p></div></div></div>
+      <div class="faq"><button type="button" class="faq-q" aria-expanded="false"><span>How accurate is the Need Score?</span><span class="chev">›</span></button>
+        <div class="faq-a"><div><p class="small">Validation ROC-AUC is 0.707 for predicting a wait of 31+ days. It prioritises help toward long-waiting pets; it is not a guarantee about any individual pet, and shelters can override it.</p></div></div></div>
+      <div class="faq"><button type="button" class="faq-q" aria-expanded="false"><span>Why RM0 per 1,000 users?</span><span class="chev">›</span></button>
+        <div class="faq-a"><div><p class="small">Static hosting plus browser-side inference: first load is about 87 KB, so 1,000 cold-cache users use roughly 87 MB of free-tier bandwidth. No server and no per-call API means hosting plus inference stays RM0 per 1,000 monthly users.</p></div></div></div>
     </div>
   </section></div>
   <footer>PawBoost prototype — built for a Kaggle PetFinder.my project. Demo sample pets, the RM9 fee and
@@ -1242,25 +1359,32 @@ Can't adopt right now? Sponsoring or simply sharing this post helps ${name} get 
   $("copyStatus").textContent = "Template-based copy generated locally — zero API cost. Please review before posting.";
 }
 $("copyGenBtn").addEventListener("click", () => generateCopy(true));
+let copyMorphTimer = null;
 $("copyBtn").addEventListener("click", async () => {
-  const text = $("copyOut").value;
+  const btn = $("copyBtn"), text = $("copyOut").value, orig = btn.dataset.label || btn.textContent;
+  btn.dataset.label = orig;
   try { await navigator.clipboard.writeText(text); $("copyStatus").textContent = "✅ Copied to clipboard."; }
   catch (e) { $("copyOut").select(); document.execCommand("copy"); $("copyStatus").textContent = "✅ Copied (fallback)."; }
+  btn.classList.add("copied");
+  btn.textContent = LANG === "zh" ? "✓ 已复制" : "✓ Copied";
+  clearTimeout(copyMorphTimer);
+  copyMorphTimer = setTimeout(() => { btn.classList.remove("copied"); btn.textContent = orig; }, 1600);
 });
 generateCopy();
 /* ---------- Tab navigation + language ---------- */
 let LANG = "en";
-const ZH = {"Home": "首页", "Photo": "照片优化", "Need": "需求评分", "Match": "匹配与收容所", "Copy": "文案", "Cost": "成本", "Photo Makeover": "照片优化", "Need Score": "需求评分", "Sponsor Match": "捐赠匹配", "Shelter": "收容所", "Copy Generator": "文案生成", "PROTOTYPE · DEMO": "原型 · 演示", "For PetFinder.my shelters & pet owners · Malaysia": "面向 PetFinder.my 收容所与宠物主人 · 马来西亚", "Every pet deserves a listing": "每只宠物都值得一个", "that gets them home.": "能让它回家的主页。", "Try the photo makeover →": "试试照片优化 →", "Sponsor a pet": "资助一只宠物", "Shelter board": "收容所榜单", "Pet owner makeover": "主人照片优化", "Upload a photo: real in-browser ML checks it and scores its appeal, with concrete fixes.": "上传照片：浏览器内真实 ML 检查并评分，给出具体改进建议。", "Tell us your preferences; we rank demo sample pets by fit": "告诉我们偏好；我们按契合度与需求为演示宠物排序，并说明理由。", "Free priority board: which long-waiting pets to feature first, and where funds go.": "免费优先级榜：先推广哪些久待宠物，资金流向哪里。", "How it works": "运作方式", "Owners pay a small fee (illustrative": "主人付一笔小费（演示价", "RM9 demo price": "RM9", ") for an AI photo check + listing copy makeover. That revenue is pooled and directed — using an ML “long-wait risk / need score” — to shelter pets who have waited the longest.": "）做 AI 照片检查 + 文案优化。收益汇入资金池，按 ML「久待风险 / 需求评分」分配给等待最久的收容所宠物。", "Donors are matched to the pets who need them most. Shelters see a free priority board. Runs almost entirely in your browser: near-zero running cost.": "捐赠者匹配到最需要帮助的宠物；收容所免费看优先级榜。几乎全在浏览器运行，成本近零。", "Prototype for a Kaggle PetFinder.my project. Sample pets, prices and goals marked “demo” are illustrative — not real listings. No payment is collected anywhere on this page.": "Kaggle PetFinder.my 参赛原型。标「demo」的示例宠物、价格与目标均为示意，非真实上架；本页不收取任何付款。", "real ML, in your browser": "浏览器内真实 ML", "Your photo never leaves this device. TensorFlow.js + MobileNet (loaded from a CDN on demand) classify the image; canvas pixel statistics measure brightness, contrast, sharpness and subject size. Together they form a Photo Appeal Score.": "照片不离开本设备。TensorFlow.js + MobileNet（按需 CDN 加载）分类图片；画布像素统计测亮度、对比度、清晰度与主体大小，合成照片吸引力评分。", "Drop a pet photo here": "把宠物照片拖到这里", "or choose a file (JPG/PNG).": "或选择文件（JPG/PNG）。", "No photo handy? The statistics + classifier only run on a real image you provide — we don't fake a result.": "没照片？统计与分类只对你提供的真实图片运行——我们不造假结果。", "Preview will appear here.": "预览将显示在这里。", "Run MobileNet classifier (CDN)": "运行 MobileNet 分类（CDN）", "PHOTO APPEAL SCORE (from measured image statistics)": "照片吸引力评分（实测图像统计）", "Upload a photo to compute brightness, contrast, sharpness (Laplacian variance) and subject occupancy — all measured from its actual pixels.": "上传照片计算亮度、对比度、清晰度（Laplacian 方差）与主体占比——全部实测像素。", "How to improve this photo": "如何改进这张照片", "Tips appear after analysis, based on the measured values.": "分析后按实测值给出建议。", "trained model, if provided": "已训练模型", "Type": "类型", "Age (months)": "年龄（月）", "Gender": "性别", "Vaccinated": "已接种", "Dewormed": "已驱虫", "Sterilized": "已绝育", "Health": "健康", "Adoption fee (RM)": "领养费（RM）", "Number of photos (PhotoAmt)": "照片数量", "Maturity size": "成年体型", "Fur length": "毛长", "Quantity (pets in listing)": "数量（同帖宠物数）", "Pet name (blank if unnamed)": "宠物名（无名留空）", "Mixed breed (second breed present)?": "混种？", "Main colour (dataset colour ID 1–7)": "主色（数据集颜色 ID 1–7）", "Second colour (0 = none)": "第二色（0=无）", "Third colour (0 = none)": "第三色（0=无）", "Number of videos (VideoAmt)": "视频数量", "Listing description (feeds text statistics + TF-IDF text model)": "上架描述（喂给文本统计 + TF-IDF 模型）", "Compute Need Score": "计算需求评分", "Load model.json manually…": "手动加载 model.json…", "demo sample pets": "演示示例宠物", "Species preference": "物种偏好", "Personality you love": "喜欢的性格", "Your budget (RM, one-off demo)": "你的预算（RM，演示）", "Rank my matches": "为我排序匹配", "Formula: 40% trait cosine + 25% species + 20% budget fit + 15% need level.": "公式：40% 性格余弦 + 25% 物种 + 20% 预算契合 + 15% 需求等级。", "demo board": "演示榜单", "Priority": "优先级", "Pet (demo)": "宠物（演示）", "Need level": "需求等级", "Demo goal": "演示目标", "Use": "用途", "Suggested action": "建议动作", "template-based · zero API cost": "模板生成 · 零 API 成本", "Pet name": "宠物名", "Species": "物种", "Personality (comma-separated)": "性格（逗号分隔）", "Goal (RM)": "目标（RM）", "Funds used for": "资金用途", "Generate copy": "生成文案", "Copy to clipboard": "复制到剪贴板", "Generated listing copy (template-based — review before posting)": "生成的文案（模板式——发布前请检查）", "Why this costs almost nothing to run": "为什么运行成本近乎为零", "No preference": "无偏好", "Cat": "猫", "Dog": "狗", "Cuddly": "黏人", "Calm": "安静", "Playful": "好玩", "Gentle": "温顺", "Independent": "独立", "Energetic": "精力旺盛", "High": "高", "Elevated": "较高", "Moderate": "中等", "Lower": "较低", "Food": "食物", "Vet care": "兽医护理", "Food & vet care": "食物与兽医护理", "e.g. Mimi": "如 Mimi", "e.g. Gentle, litter-trained, loves sunny windows…": "如：温顺、会用猫砂、爱晒太阳…", "Brightness (mean luminance)":"亮度（平均明度）","Contrast (luminance σ)":"对比度（明度 σ）",
+const ZH = {"Home": "首页", "Photo": "照片", "Need": "需求", "Match": "匹配", "Copy": "文案", "Cost": "成本", "Photo Makeover": "照片优化", "Need Score": "需求评分", "Sponsor Match": "捐赠匹配", "Shelter": "收容所", "Copy Generator": "文案生成", "PROTOTYPE · DEMO": "原型 · 演示", "For PetFinder.my shelters & pet owners · Malaysia": "面向 PetFinder.my 收容所与宠物主人 · 马来西亚", "Every pet deserves a listing": "每只宠物都值得一个", "that gets them home.": "能让它回家的主页。", "Try the photo makeover →": "试试照片优化 →", "Sponsor a pet": "资助一只宠物", "Shelter board": "收容所榜单", "Pet owner makeover": "主人照片优化", "Upload a photo: real in-browser ML checks it and scores its appeal, with concrete fixes.": "上传照片：浏览器内真实 ML 检查并评分，给出具体改进建议。", "Tell us your preferences; we rank demo sample pets by fit": "告诉我们偏好；我们按契合度与需求为演示宠物排序，并说明理由。", "Free priority board: which long-waiting pets to feature first, and where funds go.": "免费优先级榜：先推广哪些久待宠物，资金流向哪里。", "How it works": "运作方式", "Owners pay a small fee (illustrative": "主人付一笔小费（演示价", "RM9 demo price": "RM9", ") for an AI photo check + listing copy makeover. That revenue is pooled and directed — using an ML “long-wait risk / need score” — to shelter pets who have waited the longest.": "）做 AI 照片检查 + 文案优化。收益汇入资金池，按 ML「久待风险 / 需求评分」分配给等待最久的收容所宠物。", "Donors are matched to the pets who need them most. Shelters see a free priority board. Runs almost entirely in your browser: near-zero running cost.": "捐赠者匹配到最需要帮助的宠物；收容所免费看优先级榜。几乎全在浏览器运行，成本近零。", "Prototype for a Kaggle PetFinder.my project. Sample pets, prices and goals marked “demo” are illustrative — not real listings. No payment is collected anywhere on this page.": "Kaggle PetFinder.my 参赛原型。标「demo」的示例宠物、价格与目标均为示意，非真实上架；本页不收取任何付款。", "real ML, in your browser": "浏览器内真实 ML", "Your photo never leaves this device. TensorFlow.js + MobileNet (loaded from a CDN on demand) classify the image; canvas pixel statistics measure brightness, contrast, sharpness and subject size. Together they form a Photo Appeal Score.": "照片不离开本设备。TensorFlow.js + MobileNet（按需 CDN 加载）分类图片；画布像素统计测亮度、对比度、清晰度与主体大小，合成照片吸引力评分。", "Drop a pet photo here": "把宠物照片拖到这里", "or choose a file (JPG/PNG).": "或选择文件（JPG/PNG）。", "No photo handy? The statistics + classifier only run on a real image you provide — we don't fake a result.": "没照片？统计与分类只对你提供的真实图片运行——我们不造假结果。", "Preview will appear here.": "预览将显示在这里。", "Run MobileNet classifier (CDN)": "运行 MobileNet 分类（CDN）", "PHOTO APPEAL SCORE (from measured image statistics)": "照片吸引力评分（实测图像统计）", "Upload a photo to compute brightness, contrast, sharpness (Laplacian variance) and subject occupancy — all measured from its actual pixels.": "上传照片计算亮度、对比度、清晰度（Laplacian 方差）与主体占比——全部实测像素。", "How to improve this photo": "如何改进这张照片", "Tips appear after analysis, based on the measured values.": "分析后按实测值给出建议。", "trained model, if provided": "已训练模型", "Type": "类型", "Age (months)": "年龄（月）", "Gender": "性别", "Vaccinated": "已接种", "Dewormed": "已驱虫", "Sterilized": "已绝育", "Health": "健康", "Adoption fee (RM)": "领养费（RM）", "Number of photos (PhotoAmt)": "照片数量", "Maturity size": "成年体型", "Fur length": "毛长", "Quantity (pets in listing)": "数量（同帖宠物数）", "Pet name (blank if unnamed)": "宠物名（无名留空）", "Mixed breed (second breed present)?": "混种？", "Main colour (dataset colour ID 1–7)": "主色（数据集颜色 ID 1–7）", "Second colour (0 = none)": "第二色（0=无）", "Third colour (0 = none)": "第三色（0=无）", "Number of videos (VideoAmt)": "视频数量", "Listing description (feeds text statistics + TF-IDF text model)": "上架描述（喂给文本统计 + TF-IDF 模型）", "Compute Need Score": "计算需求评分", "Load model.json manually…": "手动加载 model.json…", "demo sample pets": "演示示例宠物", "Species preference": "物种偏好", "Personality you love": "喜欢的性格", "Your budget (RM, one-off demo)": "你的预算（RM，演示）", "Rank my matches": "为我排序匹配", "Formula: 40% trait cosine + 25% species + 20% budget fit + 15% need level.": "公式：40% 性格余弦 + 25% 物种 + 20% 预算契合 + 15% 需求等级。", "demo board": "演示榜单", "Priority": "优先级", "Pet (demo)": "宠物（演示）", "Need level": "需求等级", "Demo goal": "演示目标", "Use": "用途", "Suggested action": "建议动作", "template-based · zero API cost": "模板生成 · 零 API 成本", "Pet name": "宠物名", "Species": "物种", "Personality (comma-separated)": "性格（逗号分隔）", "Goal (RM)": "目标（RM）", "Funds used for": "资金用途", "Generate copy": "生成文案", "Copy to clipboard": "复制到剪贴板", "Generated listing copy (template-based — review before posting)": "生成的文案（模板式——发布前请检查）", "Why this costs almost nothing to run": "为什么运行成本近乎为零", "No preference": "无偏好", "Cat": "猫", "Dog": "狗", "Cuddly": "黏人", "Calm": "安静", "Playful": "好玩", "Gentle": "温顺", "Independent": "独立", "Energetic": "精力旺盛", "High": "高", "Elevated": "较高", "Moderate": "中等", "Lower": "较低", "Food": "食物", "Vet care": "兽医护理", "Food & vet care": "食物与兽医护理", "e.g. Mimi": "如 Mimi", "e.g. Gentle, litter-trained, loves sunny windows…": "如：温顺、会用猫砂、爱晒太阳…", "Brightness (mean luminance)":"亮度（平均明度）","Contrast (luminance σ)":"对比度（明度 σ）",
 "Sharpness (Laplacian variance)":"清晰度（Laplacian 方差）","Subject occupancy (approx.)":"主体占比（近似）",
 "Model metrics (as reported in model.json)":"模型指标（model.json 报告值）",
 "Biggest drivers for this pet":"这只宠物的主要驱动因素","match":"匹配度","Need level":"需求等级",
 "Demo goal":"演示目标","Sponsor":"资助","Write copy":"写文案","DEMO SAMPLE":"演示示例",
-"Generated copy will appear here…": "生成的文案将显示在这里…", "Hide ✕": "隐藏 ✕", "Undo": "撤销", "Deck finished — full ranked list below.": "牌组翻完了——完整排序在下方。", "↺ Restart deck": "↺ 重翻牌组", "👈 Drag the top card sideways to flick through matches — full list below stays put.": "👈 横拖顶卡甩着翻匹配——下方完整列表不动。", "Analysing pixels…": "正在分析像素…"};
+"Generated copy will appear here…": "生成的文案将显示在这里…", "Hide ✕": "隐藏 ✕", "Undo": "撤销", "Deck finished — full ranked list below.": "牌组翻完了——完整排序在下方。", "↺ Restart deck": "↺ 重翻牌组", "👈 Drag the top card sideways to flick through matches — full list below stays put.": "👈 横拖顶卡甩着翻匹配——下方完整列表不动。", "Analysing pixels…": "正在分析像素…","Questions, answered plainly":"常见问题，直说","Where does the RM9 go?":"RM9 去哪了？","RM9 is an illustrative demo price and no payment is collected on this page. In the model, 70% of makeover revenue enters a sponsorship pool allocated by Need Score to shelter pets, and 30% covers operations.":"RM9 是演示价，本页不收取任何付款。模型中 70% 的优化收入进入按需求评分分配给收容所宠物的资助池，30% 覆盖运营。","How accurate is the Need Score?":"需求评分有多准？","Validation ROC-AUC is 0.707 for predicting a wait of 31+ days. It prioritises help toward long-waiting pets; it is not a guarantee about any individual pet, and shelters can override it.":"预测等待 31 天以上的验证 ROC-AUC 为 0.707。它把帮助优先给久待宠物；不是对任何单只宠物的保证，收容所可覆盖它。","Why RM0 per 1,000 users?":"为什么每 1000 用户 RM0？","Static hosting plus browser-side inference: first load is about 87 KB, so 1,000 cold-cache users use roughly 87 MB of free-tier bandwidth. No server and no per-call API means hosting plus inference stays RM0 per 1,000 monthly users.":"静态托管 + 浏览器端推理：首载约 87 KB，1000 个冷缓存用户约用 87 MB 免费额度带宽。无服务器、无按次 API，托管+推理每 1000 月活用户保持 RM0。"};
 function showPage(id) {
   document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + id));
   document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("active", a.dataset.nav === id));
   window.scrollTo({ top: 0 });
   location.hash = id;
+  if (window.__lensTo) window.__lensTo(id);
 }
 document.querySelectorAll("[data-nav]").forEach(a =>
   a.addEventListener("click", e => { e.preventDefault(); showPage(a.dataset.nav); }));
@@ -1284,7 +1408,7 @@ function applyLang() {
   rankPets(true); renderShelter(); generateCopy();
   if (window._lastStats) renderStats(window._lastStats);
 }
-$("langBtn").addEventListener("click", () => { LANG = LANG === "zh" ? "en" : "zh"; applyLang(); });
+
 /* Collapse advanced Need Score fields so the tab fits one screen. */
 (function () {
   const form = $("needForm"), grid = form.querySelector(".grid3");
@@ -1299,6 +1423,141 @@ $("langBtn").addEventListener("click", () => { LANG = LANG === "zh" ? "en" : "zh
 })();
 /* Shelter board as a function so language switch can re-render it. */
 
+
+
+/* ---------- Phase 7: liquid-glass lens tab bar (drag + spring snap) ---------- */
+(function () {
+  const nav = document.querySelector("nav.tabs"), lens = nav.querySelector(".lens");
+  const tabs = [...nav.querySelectorAll("a")];
+  let C = [], x = 0, v = 0, raf = 0, cur = 0, drag = null, suppress = false, pendingV = 0;
+  function layout() {
+    C = tabs.map(a => a.offsetLeft + a.offsetWidth / 2);
+    lens.style.width = (tabs[0].offsetWidth - 2) + "px";
+    if (!drag && !raf) { x = C[cur]; draw(1); }
+  }
+  function draw(stretch) {
+    lens.style.transform = "translateX(" + (x - lens.offsetWidth / 2) + "px) scaleX(" + stretch + ")";
+    tabs.forEach((a, i) => {
+      const p = Math.max(0, 1 - Math.abs(C[i] - x) / tabs[i].offsetWidth);
+      a.querySelector(".ic").style.transform =
+        "scale(" + (1 + 0.15 * p) + ") translateY(" + (-1.5 * p) + "px)";
+      a.classList.toggle("near", p > 0.5);
+    });
+  }
+  function springTo(i, vel) {
+    cur = i;
+    if (REDUCED) { x = C[i]; v = 0; draw(1); return; }
+    v = vel || 0;
+    cancelAnimationFrame(raf);
+    let last = performance.now();
+    const k = 300, c = 2 * 0.6 * Math.sqrt(k); /* stiffness 300, damping ratio 0.6 */
+    const step = t => {
+      const dt = Math.min(0.032, (t - last) / 1000); last = t;
+      v += (-k * (x - C[i]) - c * v) * dt; x += v * dt;
+      draw(1 + Math.min(0.18, Math.abs(v) / 2600));
+      if (Math.abs(x - C[i]) > 0.4 || Math.abs(v) > 8) raf = requestAnimationFrame(step);
+      else { x = C[i]; v = 0; raf = 0; draw(1); }
+    };
+    raf = requestAnimationFrame(step);
+  }
+  window.__lensTo = id => {
+    const i = tabs.findIndex(a => a.dataset.nav === id);
+    if (i >= 0 && !drag) { springTo(i, pendingV); pendingV = 0; }
+  };
+  nav.addEventListener("dragstart", e => e.preventDefault());
+  nav.addEventListener("pointerdown", e => {
+    drag = { sx: e.clientX, lx: e.clientX, lt: performance.now(), vel: 0, moved: false };
+    cancelAnimationFrame(raf); raf = 0;
+  });
+  nav.addEventListener("pointermove", e => {
+    if (!drag) return;
+    if (!drag.moved && Math.abs(e.clientX - drag.sx) > 7) {
+      drag.moved = true;
+      try { nav.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    if (!drag.moved) return;
+    e.preventDefault();
+    const now = performance.now();
+    if (now > drag.lt) drag.vel = (e.clientX - drag.lx) / (now - drag.lt) * 1000;
+    drag.lx = e.clientX; drag.lt = now;
+    x = clamp(e.clientX - nav.getBoundingClientRect().left, C[0], C[C.length - 1]);
+    draw(REDUCED ? 1 : 1 + Math.min(0.35, Math.abs(drag.vel) / 2200));
+  });
+  const release = () => {
+    if (!drag) return;
+    const wasDrag = drag.moved, vel = drag.vel;
+    drag = null;
+    if (!wasDrag) return;
+    suppress = true;
+    let best = 0;
+    C.forEach((c, i) => { if (Math.abs(c - x) < Math.abs(C[best] - x)) best = i; });
+    pendingV = REDUCED ? 0 : clamp(vel, -1600, 1600);
+    showPage(tabs[best].dataset.nav); /* spring overshoots, then settles */
+  };
+  nav.addEventListener("pointerup", release);
+  nav.addEventListener("pointercancel", release);
+  nav.addEventListener("click", e => {
+    if (suppress) { e.preventDefault(); e.stopPropagation(); suppress = false; }
+  }, true);
+  cur = Math.max(0, tabs.findIndex(a => a.classList.contains("active")));
+  layout();
+  addEventListener("resize", layout);
+  addEventListener("load", layout);
+})();
+/* ---------- Phase 7: language menu, budget stepper, FAQ ---------- */
+(function () {
+  const btn = $("langBtn"), menu = $("langMenu");
+  const sync = () => menu.querySelectorAll("[data-lang]").forEach(b => {
+    const on = b.dataset.lang === LANG;
+    b.classList.toggle("sel", on); b.setAttribute("aria-checked", on);
+  });
+  const close = () => { menu.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); };
+  btn.addEventListener("click", e => {
+    e.stopPropagation(); sync();
+    const open = menu.classList.toggle("open");
+    btn.setAttribute("aria-expanded", open);
+  });
+  menu.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => {
+    if (LANG !== b.dataset.lang) { LANG = b.dataset.lang; applyLang(); }
+    sync(); close();
+  }));
+  document.addEventListener("click", e => { if (!menu.contains(e.target)) close(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  sync();
+  /* budget stepper with rolling number */
+  const inp = $("pBudget"), wrap = document.createElement("div");
+  wrap.className = "stepper";
+  inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(inp);
+  const mk = (t, d, label) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "step-btn"; b.textContent = t;
+    b.setAttribute("aria-label", label);
+    b.addEventListener("click", () => {
+      const from = Number(inp.value) || 0, to = clamp(from + d, 0, 100000);
+      clearError("pBudget");
+      if (REDUCED) { inp.value = to; return; }
+      const t0 = performance.now();
+      const tick = t => {
+        const p = Math.min(1, (t - t0) / 320), e2 = 1 - Math.pow(1 - p, 3);
+        inp.value = Math.round(from + (to - from) * e2);
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    return b;
+  };
+  wrap.prepend(mk("−", -50, "Decrease budget by RM50"));
+  wrap.append(mk("+", 50, "Increase budget by RM50"));
+  /* FAQ accordion */
+  document.querySelectorAll(".faq-q").forEach(q => q.addEventListener("click", () => {
+    const item = q.closest(".faq"), was = item.classList.contains("open");
+    document.querySelectorAll(".faq.open").forEach(f => {
+      f.classList.remove("open");
+      f.querySelector(".faq-q").setAttribute("aria-expanded", "false");
+    });
+    if (!was) { item.classList.add("open"); q.setAttribute("aria-expanded", "true"); }
+  }));
+})();
 
 if (location.hash) { const h = location.hash.slice(1);
   if (document.getElementById("page-" + h)) showPage(h); }
