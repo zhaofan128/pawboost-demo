@@ -441,13 +441,61 @@
     .top-actions{gap:6px}}
   @supports not (backdrop-filter:blur(2px)){
     header.top,nav.tabs,#langMenu,#bgMenu{background:rgba(255,252,246,.96)}}
+
+  /* ---- Phase 9 (2026-12-18): visible liquid glass + bg scroll-jank fix ----
+     Root causes: has-bg cards were 96% opaque + 52% wash overlay hid the
+     wallpaper; displacement scale 10 was too subtle; body::before fixed
+     inset:0 resized with the mobile URL bar, repainting the big image. */
+  html{background:#f6ead6}
+  body::before,body::after{inset:auto;top:0;left:0;right:0;height:100vh;height:100lvh;
+    transform:translateZ(0);pointer-events:none}
+  body::after{background:rgba(253,248,240,.08)}
+  body.has-bg::after{background:rgba(253,248,240,.10)}
+  /* main surfaces: real translucent glass, wallpaper shows through */
+  .card,.entry,.deck-card,body.has-bg .card,body.has-bg .entry,body.has-bg .deck-card{
+    background:linear-gradient(150deg,rgba(255,255,255,.66),rgba(255,255,255,.48));
+    backdrop-filter:blur(16px) saturate(1.7);-webkit-backdrop-filter:blur(16px) saturate(1.7);
+    border:1px solid rgba(255,255,255,.75);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 1px 0 0 rgba(255,110,90,.20),
+      inset -1px 0 0 rgba(90,170,255,.20),0 14px 36px rgba(94,52,14,.14)}
+  .hero,body.has-bg .hero{
+    background:linear-gradient(160deg,rgba(255,250,242,.60),rgba(255,237,214,.42));
+    backdrop-filter:blur(16px) saturate(1.7);-webkit-backdrop-filter:blur(16px) saturate(1.7)}
+  input,select,textarea{background:rgba(255,255,255,.72)}
+  input[type=file]{background:rgba(255,250,243,.72)}
+  button.secondary,.btn.secondary{background:rgba(255,255,255,.55);
+    backdrop-filter:blur(10px) saturate(1.6);-webkit-backdrop-filter:blur(10px) saturate(1.6)}
+  .notice.warn{background:rgba(255,247,224,.72)} .notice.info{background:rgba(220,242,238,.72)}
+  .notice.err{background:rgba(253,236,234,.75)} .notice.ok{background:rgba(233,246,238,.72)}
+  .chips .badge{background:rgba(255,255,255,.55);
+    backdrop-filter:blur(10px) saturate(1.6);-webkit-backdrop-filter:blur(10px) saturate(1.6)}
+  /* chrome: clearer glass + stronger refraction/fringe (small areas only) */
+  header.top,header.top.scrolled{background:rgba(255,252,246,.38)}
+  nav.tabs{background:rgba(255,252,246,.34)}
+  #langMenu,#bgMenu{background:rgba(255,253,249,.60)}
+  header.top::before,nav.tabs::before,#langMenu::before,#bgMenu::before,nav.tabs .lens::before{
+    backdrop-filter:blur(6px) saturate(2) url(#glassRefract);
+    -webkit-backdrop-filter:blur(14px) saturate(1.9)}
+  nav.tabs .lens{background:linear-gradient(135deg,rgba(255,255,255,.72),rgba(255,255,255,.18) 45%,rgba(255,214,170,.40));
+    border:1px solid rgba(255,255,255,.95);
+    box-shadow:inset 0 1px 0 #fff,inset 2px 0 0 rgba(255,90,70,.45),
+      inset -2px 0 0 rgba(70,150,255,.45),inset 0 -6px 12px rgba(255,180,90,.28),
+      0 8px 22px rgba(94,52,14,.20)}
+  header.top,nav.tabs,#langMenu,#bgMenu{
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.98),inset 0 -1px 0 rgba(255,255,255,.5),
+      inset 2px 0 0 rgba(255,90,70,.38),inset -2px 0 0 rgba(70,150,255,.38),
+      0 16px 40px rgba(94,52,14,.20)}
+  body.has-bg section>h2,body.has-bg section>p,body.has-bg .deck-hint{
+    text-shadow:0 1px 0 rgba(255,255,255,.85),0 0 14px rgba(255,255,255,.75)}
+  @supports not (backdrop-filter:blur(2px)){
+    .card,.entry,.deck-card,.hero{background:rgba(255,252,246,.94)}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <filter id="glassRefract" x="-8%" y="-8%" width="116%" height="116%">
-<feTurbulence type="fractalNoise" baseFrequency="0.009 0.014" numOctaves="2" seed="7" result="n"/>
-<feDisplacementMap in="SourceGraphic" in2="n" scale="10" xChannelSelector="R" yChannelSelector="G"/></filter>
+<feTurbulence type="fractalNoise" baseFrequency="0.006 0.010" numOctaves="2" seed="7" result="n"/>
+<feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter>
 <g id="ic-home" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.2 12 4l8 7.2"/><path d="M6.2 9.4V20h11.6V9.4"/><path d="M10 20v-4.6h4V20"/></g>
 <g id="ic-camera" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3.2"/><path d="M8.8 7 10.2 4.4h3.6L15.2 7"/><circle cx="12" cy="13.4" r="3.4"/></g>
 <g id="ic-target" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4.9"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></g>
@@ -817,15 +865,20 @@ function attachSwipeHide(wrapEl, name) {
   card.addEventListener("pointercancel", release);
 }
 /* header shrink + hero title follows scroll */
+const _hdr = document.querySelector("header.top"), _h1 = document.querySelector(".hero h1");
+let _scrollTick = false;
 addEventListener("scroll", () => {
-  const y = scrollY;
-  document.querySelector("header.top").classList.toggle("scrolled", y > 60);
-  const h1 = document.querySelector(".hero h1");
-  if (h1 && $("page-home").classList.contains("active") && !REDUCED) {
-    const t = Math.min(1, y / 150);
-    h1.style.transform = `translateY(${-14 * t}px) scale(${1 - 0.16 * t})`;
-    h1.style.opacity = 1 - 0.35 * t;
-  }
+  if (_scrollTick) return; _scrollTick = true;
+  requestAnimationFrame(() => {
+    _scrollTick = false;
+    const y = scrollY;
+    _hdr.classList.toggle("scrolled", y > 60);
+    if (_h1 && $("page-home").classList.contains("active") && !REDUCED) {
+      const t = Math.min(1, y / 150);
+      _h1.style.transform = `translateY(${-14 * t}px) scale(${1 - 0.16 * t})`;
+      _h1.style.opacity = 1 - 0.35 * t;
+    }
+  });
 }, { passive: true });
 /* elastic pull-to-refresh (touch, top of page) */
 (function () {
@@ -840,18 +893,18 @@ addEventListener("scroll", () => {
     if (raw <= 0) { dist = 0; return; }
     dist = 127 * (1 - Math.exp(-raw / 180)); /* damping: 360px pull ≈ 110px travel */
     const el = ptr();
-    el.style.top = (-52 + dist) + "px";
+    el.style.transform = `translateX(-50%) translateY(${dist}px)`;
     el.querySelector("span").style.transform = `rotate(${dist * 2.4}deg)`;
   }, { passive: true });
   addEventListener("touchend", () => {
     if (!pulling) return; pulling = false;
     const el = ptr();
-    el.style.transition = "top .45s cubic-bezier(.34,1.56,.64,1)";
+    el.style.transition = "transform .45s cubic-bezier(.34,1.56,.64,1)";
     if (dist > 72) {
-      el.style.top = "64px"; el.classList.add("spin");
+      el.style.transform = "translateX(-50%) translateY(116px)"; el.classList.add("spin");
       rankPets(true); renderShelter();
-      setTimeout(() => { el.classList.remove("spin"); el.style.top = "-52px"; }, 750);
-    } else el.style.top = "-52px";
+      setTimeout(() => { el.classList.remove("spin"); el.style.transform = "translateX(-50%)"; }, 750);
+    } else el.style.transform = "translateX(-50%)";
     setTimeout(() => { el.style.transition = ""; }, 500);
     dist = 0;
   });
@@ -1627,13 +1680,13 @@ function applyLang() {
       const img = new Image();
       img.onerror = () => say("Could not read that image.", "无法读取这张图片。");
       img.onload = () => {
-        let w = Math.min(1600, img.naturalWidth), url = "";
-        for (let q = 0.82; q >= 0.4; q -= 0.14) {
+        let w = Math.min(1280, img.naturalWidth), url = "";
+        for (let q = 0.8; q >= 0.4; q -= 0.13) {
           const c = document.createElement("canvas");
           c.width = w; c.height = Math.max(1, Math.round(img.naturalHeight * w / img.naturalWidth));
           c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
           url = c.toDataURL("image/jpeg", q);
-          if (url.length < 1800000) break;
+          if (url.length < 1200000) break;
           w = Math.round(w * 0.75);
         }
         apply(url);
