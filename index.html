@@ -620,6 +620,82 @@
     box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 16px 40px rgba(0,0,0,.30)}
   @media(prefers-reduced-motion:reduce){
     .loader-dots i{animation:none}button::after,.btn::after{display:none}}
+
+  /* ---- Phase 12 (2026-12-18): snappy motion budget + scroll reveal ----
+     Budget: press feedback starts on pointerdown (<=150ms to visible),
+     enter/exit main motion <=250ms, spring tail total <=~320ms.
+     Displacement/scale/opacity animate via transform+opacity only.
+     Layout-property exceptions kept single-element & short: FAQ
+     grid-template-rows and swipe-hide height collapse (siblings must
+     reflow); both <=250ms. Shimmer/meter/logo moved to transform. */
+  .page.active{animation:fade .24s var(--spring-soft)}
+  .fade-in{animation:fade .24s var(--spring-soft)}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  /* menus flow out fast, content staggers in */
+  #langMenu,#bgMenu{transition:transform .30s var(--spring),opacity .15s,border-radius .25s var(--spring)}
+  #langMenu button{transition:opacity .16s .04s,transform .18s .04s,background .12s}
+  /* toast / deck / faq / labels / errors */
+  #undoToast{transition:opacity .16s,transform .30s var(--spring)}
+  .deck-card.pop{animation:deckPop .28s var(--spring)}
+  .faq-a{transition:grid-template-rows .24s var(--spring-soft)}
+  .faq-q .chev{transition:transform .20s var(--spring)}
+  .fx label{transition:transform .20s var(--spring),color .15s}
+  .fx.err .fx-msg{animation:msgIn .20s var(--spring)}
+  .shake{animation:shake .30s cubic-bezier(.36,.07,.19,.97)}
+  .swipe-wrap.collapsing{transition:height .22s var(--ease-out),opacity .18s,margin .22s var(--ease-out)}
+  /* press: fast in (80ms), springy release */
+  button,.btn{transition:transform .30s var(--spring-bouncy),box-shadow .16s,filter .12s,background .12s,color .12s}
+  button:active,.btn:active{transition-duration:.08s,.08s,.08s,.08s,.08s;transform:scale(.965)}
+  button::after,.btn::after{transition:transform .40s var(--ease-out)}
+  .glass-btn{transition:transform .28s var(--spring-bouncy),background .12s}
+  .glass-btn:active{transition-duration:.08s,.08s;transform:scale(.90)}
+  .step-btn{transition:transform .26s var(--spring-bouncy),background .12s}
+  .step-btn:active{transition-duration:.08s,.08s;transform:scale(.88)}
+  #copyBtn{transition:transform .30s var(--spring-bouncy),background .15s,color .15s,border-color .15s}
+  #copyBtn:active{transition-duration:.08s,.08s,.08s,.08s}
+  .entry:active{transition-duration:.08s;transform:scale(.985)}
+  @media(hover:hover){.entry,.grid3>.card{transition:transform .24s var(--spring-soft),box-shadow .20s,border-color .15s}}
+  input,select,textarea{transition:border-color .15s,box-shadow .20s var(--spring-soft),background .15s}
+  /* toggle: thumb transform only, jelly width press kept short */
+  .switch{transition:background .18s var(--ease-out)}
+  .switch::after{transition:transform .28s var(--spring);transform-origin:0 50%}
+  .switch-row:active .switch::after{width:27px;transform:scaleX(1.22)}
+  .switch-row input:checked+.switch::after{transform-origin:100% 50%}
+  .switch-row input:checked:active+.switch::after{transform:translateX(20px) scaleX(1.22)}
+  /* meter: scaleX instead of width */
+  .meter>i{width:100%;transform:scaleX(0);transform-origin:0 50%;
+    transition:transform .25s var(--spring-soft)}
+  /* header shrink: transform instead of font-size */
+  header.top{transition:background .20s,box-shadow .20s}
+  header.top .logo{transition:transform .20s var(--spring-soft);transform-origin:0 50%}
+  header.top.scrolled .logo{font-size:21px;transform:scale(.84)}
+  @media(max-width:480px){header.top.scrolled .logo{font-size:18px}}
+  .hero h1{will-change:auto}
+  nav.tabs .lens,nav.tabs a .ic{will-change:auto}
+  nav.tabs .lens{transition:background .18s} /* JS spring drives transform; no CSS transition on top */
+  /* skeleton shimmer: moving highlight layer, transform only */
+  .skel{position:relative;overflow:hidden;background:#f3e6d8;animation:none}
+  .skel::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(100deg,transparent 15%,rgba(255,255,255,.80) 50%,transparent 85%);
+    transform:translateX(-100%);animation:shimmerX 1.05s linear infinite}
+  @keyframes shimmerX{to{transform:translateX(100%)}}
+  body.theme-dark .skel{background:rgba(255,255,255,.14)}
+  body.theme-dark .skel::after{background:linear-gradient(100deg,transparent 15%,rgba(255,255,255,.30) 50%,transparent 85%)}
+  .loader-dots i{animation-duration:.75s}
+  /* theme colour cross-fade tightened */
+  body,.card,.hero,header.top,nav.tabs,#langMenu,#bgMenu,footer,
+  input,select,textarea,.badge,.tag,.notice{
+    transition:background-color .22s ease,color .22s ease,border-color .22s ease}
+  .card{transition:background-color .22s ease,color .22s ease,border-color .22s ease}
+  input,select,textarea{transition:border-color .15s,box-shadow .20s var(--spring-soft),background-color .15s,color .15s}
+  /* scroll reveal + stagger (JS adds .rv, IO adds .in, then cleans up) */
+  .rv{opacity:0;transform:translateY(14px)}
+  .rv.in{opacity:1;transform:none;
+    transition:opacity .22s var(--ease-out) var(--rv-d,0ms),
+               transform .24s var(--spring-soft) var(--rv-d,0ms)}
+  @media(prefers-reduced-motion:reduce){
+    .rv{opacity:1;transform:none;transition:none}
+    .skel::after{animation:none}}
 </style>
 </head>
 <body>
@@ -650,7 +726,7 @@
     <span class="badge">PetFinder.my · Malaysia</span>
     <h1>Every pet deserves a listing<br>that gets them home.</h1>
     <p class="lead">RM9 pricing model (demo): owners fund a makeover; revenue goes to the longest-waiting shelter pets, ranked by Need Score (ROC-AUC 0.707).</p>
-    <div class="chips"><span class="badge">First load ~93 KB</span><span class="badge">RM0 / 1,000 users</span>
+    <div class="chips"><span class="badge">First load ~95 KB</span><span class="badge">RM0 / 1,000 users</span>
       <span class="badge">Photos on-device</span></div>
     <div class="row" style="justify-content:center">
       <a class="btn" href="#makeover" data-nav="makeover">Try the photo makeover →</a></div>
@@ -820,10 +896,10 @@
     <h2><svg class="ic-svg h2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-receipt"/></svg>Near-zero running cost</h2>
     <p class="sub">Measured live, 2026-12-18. No server, no per-call API.</p>
     <div class="grid3">
-      <div class="card"><h3 style="margin-top:0">First load: ~93 KB</h3>
+      <div class="card"><h3 style="margin-top:0">First load: ~95 KB</h3>
         <p class="small">index.html 115,639 B → <b>36,401 B</b> gzip; model.json 145,251 B → <b>52,482 B</b> gzip. Repeat visits use cache.</p></div>
       <div class="card"><h3 style="margin-top:0">Per 1,000 users: RM0</h3>
-        <p class="small">1,000 cold visits ≈ <b>89 MB</b> of free GitHub Pages bandwidth (~0.093% of 100 GB/month). Hosting: <b>RM0</b>.</p></div>
+        <p class="small">1,000 cold visits ≈ <b>95 MB</b> of free GitHub Pages bandwidth (~0.095% of 100 GB/month). Hosting: <b>RM0</b>.</p></div>
       <div class="card"><h3 style="margin-top:0">Browser-side ML</h3>
         <p class="small">Need Score runs on-device: <b>zero server compute</b>. MobileNet optional, ~17.2 MB from free CDNs on first click. Photos never leave the device.</p></div>
       <div class="card"><h3 style="margin-top:0">No APIs</h3>
@@ -835,7 +911,7 @@
       <div class="faq"><button type="button" class="faq-q" aria-expanded="false"><span>How accurate is the Need Score?</span><span class="chev">›</span></button>
         <div class="faq-a"><div><p class="small">ROC-AUC 0.707 (wait of 31+ days). Prioritises help, not a guarantee; shelters can override.</p></div></div></div>
       <div class="faq"><button type="button" class="faq-q" aria-expanded="false"><span>Why RM0 per 1,000 users?</span><span class="chev">›</span></button>
-        <div class="faq-a"><div><p class="small">First load ~93 KB → 1,000 cold users ≈ 93 MB free bandwidth. No server, no API: RM0 per 1,000 users.</p></div></div></div>
+        <div class="faq-a"><div><p class="small">First load ~95 KB → 1,000 cold users ≈ 95 MB free bandwidth. No server, no API: RM0 per 1,000 users.</p></div></div></div>
     </div>
   </section></div>
   <footer>Prototype · DEMO SAMPLE pets, RM9 + goals illustrative · No payment · Scores are estimates, not guarantees.</footer>
@@ -849,7 +925,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 
 /* ---------- Interaction effects: every action answers ---------- */
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const FX_DELAY = REDUCED ? 0 : 450;
+const FX_DELAY = REDUCED ? 0 : 300;
 function skeletonHTML(big) {
   return '<div aria-hidden="true"><div class="loader-dots"><i></i><i></i><i></i></div><div class="skel skel-big" style="width:46%"></div>' +
     '<div class="skel skel-line" style="width:92%"></div><div class="skel skel-line" style="width:78%"></div>' +
@@ -928,16 +1004,16 @@ function attachDeckDrag(card) {
   const release = () => {
     if (!dragging) return; dragging = false;
     const fly = Math.abs(dx) > 110 || Math.abs(vel) > 0.55;
-    card.style.transition = "transform .55s var(--spring),opacity .3s";
+    card.style.transition = "transform .30s var(--spring),opacity .18s"; card.style.willChange = "transform";
     if (fly) {
       const dir = (dx || vel) >= 0 ? 1 : -1;
       card.style.transform = `translateX(${dir * (innerWidth * 0.7 + 200)}px) rotate(${dir * 22}deg)`;
       card.style.opacity = "0";
-      setTimeout(() => { deckQueue.shift(); renderDeck(); }, REDUCED ? 0 : 300);
+      setTimeout(() => { deckQueue.shift(); renderDeck(); }, REDUCED ? 0 : 240);
     } else {
       card.style.transform = "";
       const next = card.parentElement.querySelector('[data-deck="1"]');
-      if (next) { next.style.transition = "transform .3s,opacity .3s";
+      if (next) { next.style.transition = "transform .22s var(--spring-soft),opacity .18s";
         next.style.transform = "scale(0.95) translateY(12px)"; next.style.opacity = "0.75"; }
     }
   };
@@ -976,7 +1052,7 @@ function attachSwipeHide(wrapEl, name) {
     if (!active) return; active = false;
     if (!horiz) return;
     const w = wrapEl.offsetWidth;
-    card.style.transition = "transform .5s var(--spring)";
+    card.style.transition = "transform .28s var(--spring)";
     if (dx < -Math.min(140, w * 0.45)) {
       card.style.transform = `translateX(${-w - 40}px)`;
       const h = wrapEl.offsetHeight;
@@ -989,7 +1065,7 @@ function attachSwipeHide(wrapEl, name) {
         showUndo(name, () => { wrapEl.classList.remove("collapsing");
           wrapEl.style.cssText = ""; card.style.transform = "";
           parent.insertBefore(wrapEl, next); });
-      }, REDUCED ? 0 : 340);
+      }, REDUCED ? 0 : 240);
     } else card.style.transform = "";
   };
   card.addEventListener("pointerup", release);
@@ -1006,8 +1082,11 @@ addEventListener("scroll", () => {
     _hdr.classList.toggle("scrolled", y > 60);
     if (_h1 && $("page-home").classList.contains("active") && !REDUCED) {
       const t = Math.min(1, y / 150);
+      _h1.style.willChange = "transform,opacity";
       _h1.style.transform = `translateY(${-14 * t}px) scale(${1 - 0.16 * t})`;
       _h1.style.opacity = 1 - 0.35 * t;
+      clearTimeout(_h1._wcT);
+      _h1._wcT = setTimeout(() => { _h1.style.willChange = ""; }, 180);
     }
   });
 }, { passive: true });
@@ -1030,13 +1109,13 @@ addEventListener("scroll", () => {
   addEventListener("touchend", () => {
     if (!pulling) return; pulling = false;
     const el = ptr();
-    el.style.transition = "transform .6s var(--spring-bouncy)";
+    el.style.transition = "transform .30s var(--spring-bouncy)";
     if (dist > 72) {
       el.style.transform = "translateX(-50%) translateY(116px)"; el.classList.add("spin");
       rankPets(true); renderShelter();
       setTimeout(() => { el.classList.remove("spin"); el.style.transform = "translateX(-50%)"; }, 750);
     } else el.style.transform = "translateX(-50%)";
-    setTimeout(() => { el.style.transition = ""; }, 500);
+    setTimeout(() => { el.style.transition = ""; }, 320);
     dist = 0;
   });
 })();
@@ -1122,7 +1201,7 @@ function analyseImage(img) {
 function renderStats(s) {
   window._lastStats = s;
   $("appealScore").textContent = s.appeal;
-  $("appealMeter").style.width = s.appeal + "%";
+  $("appealMeter").style.transform = "scaleX(" + (s.appeal / 100) + ")";
   const row = (k, v, note) => `<div class="stat"><span>${k}<br><span class="small">${note}</span></span><b>${v}</b></div>`;
   $("statList").innerHTML =
     row("Brightness (mean luminance)", s.brightness.toFixed(0) + " / 255", "ideal ≈ 110–160") +
@@ -1440,7 +1519,7 @@ function renderNeedResult(prob, contribs) {
     `<div class="notice info">Long-wait risk probability: <b>${(prob*100).toFixed(1)}%</b> ·
      Need level: <span class="${level[1]}">${level[0]}</span>
      <span class="small">(thresholds: ≥75% High, ≥50% Elevated, ≥30% Moderate)</span></div>
-     <div class="meter"><i style="width:${(prob*100).toFixed(1)}%"></i></div>
+     <div class="meter"><i id="needMeter"></i></div>
      <h3 style="margin:12px 0 4px">Biggest drivers for this pet</h3>` +
     top.map(c => `<div class="stat"><span class="mono">${esc(c.feat)}</span>
       <span class="small">value ${c.x.toFixed(2)} × coef ${c.coef.toFixed(3)}</span>
@@ -1448,6 +1527,7 @@ function renderNeedResult(prob, contribs) {
     `<p class="small">Positive contributions push risk up, negative push it down. This is a statistical
      estimate to prioritise help (featuring, photo makeover, sponsor funds) — not a judgement of the pet.
      <button class="secondary" id="useNeedInCopy" type="button" style="padding:6px 14px">Use “${level[0]}” in copy generator ↓</button></p>`;
+  requestAnimationFrame(() => { const m = $("needMeter"); if (m) m.style.transform = "scaleX(" + prob + ")"; });
   $("useNeedInCopy").addEventListener("click", () => {
     $("cNeed").value = level[0];
     $("cSpecies").value = $("fType").value === "2" ? "cat" : "dog";
@@ -1511,6 +1591,9 @@ function renderPets(ranked) {
       </div></div></div>`;
   }).join("");
   document.querySelectorAll("[data-swipe]").forEach(w => attachSwipeHide(w, w.dataset.swipe));
+  if (!REDUCED) { const wraps = [...document.querySelectorAll("[data-swipe]")];
+    wraps.forEach(w => { w.dataset.rv = "1"; w.classList.add("rv"); });
+    void $("petGrid").offsetWidth; rvPlay(wraps); }
   lastRanked = ranked; deckQueue = [...ranked]; renderDeck();
   document.querySelectorAll("[data-donate]").forEach(b => b.addEventListener("click", () => {
     const n = $("donateNotice");
@@ -1602,11 +1685,54 @@ const ZH = {"Home": "首页", "Photo": "照片", "Need": "需求", "Match": "匹
 "Model metrics":"模型指标（model.json 报告值）",
 "Biggest drivers for this pet":"这只宠物的主要驱动因素","match":"匹配度","Need level":"需求等级",
 "Demo goal":"演示目标","Sponsor":"资助","Write copy":"写文案","DEMO SAMPLE":"演示示例",
-"Generated copy will appear here…": "生成的文案将显示在这里…", "Hide ✕": "隐藏 ✕", "Undo": "撤销", "Deck finished — full ranked list below.": "牌组翻完了——完整排序在下方。", "↺ Restart deck": "↺ 重翻牌组", "Drag the top card sideways to flick through matches — full list below stays put.": "横拖顶卡甩着翻匹配——下方完整列表不动。", "Analysing pixels…": "正在分析像素…","Questions, answered plainly":"常见问题，直说","Where does the RM9 go?":"RM9 去哪了？","RM9 is an illustrative demo price and no payment is collected on this page. In the model, 70% of makeover revenue enters a sponsorship pool allocated by Need Score to shelter pets, and 30% covers operations.":"RM9 是演示价，本页不收取任何付款。模型中 70% 的优化收入进入按需求评分分配给收容所宠物的资助池，30% 覆盖运营。","How accurate is the Need Score?":"需求评分有多准？","Validation ROC-AUC is 0.707 for predicting a wait of 31+ days. It prioritises help toward long-waiting pets; it is not a guarantee about any individual pet, and shelters can override it.":"预测等待 31 天以上的验证 ROC-AUC 为 0.707。它把帮助优先给久待宠物；不是对任何单只宠物的保证，收容所可覆盖它。","Why RM0 per 1,000 users?":"为什么每 1000 用户 RM0？","Static hosting plus browser-side inference: first load is about 87 KB, so 1,000 cold-cache users use roughly 87 MB of free-tier bandwidth. No server and no per-call API means hosting plus inference stays RM0 per 1,000 monthly users.":"静态托管 + 浏览器端推理：首载约 87 KB，1000 个冷缓存用户约用 87 MB 免费额度带宽。无服务器、无按次 API，托管+推理每 1000 月活用户保持 RM0。","Upload background":"上传背景","Reset default":"恢复默认","RM9 pricing model (demo): owners fund a makeover; revenue goes to the longest-waiting shelter pets, ranked by Need Score (ROC-AUC 0.707).":"RM9 定价模型（演示）：主人付费优化，收益按需求评分（ROC-AUC 0.707）给等待最久的收容所宠物。","Photos on-device":"照片不离设备","Photo score + fixes, in-browser.":"浏览器内照片评分 + 改进建议。","DEMO SAMPLE pets, ranked by fit + need.":"演示示例宠物，按契合 + 需求排序。","Who to feature first.":"先推广谁。","DEMO SAMPLE pets · No payment taken.":"演示示例宠物 · 不收取付款。","real ML":"真实 ML","On-device: MobileNet + pixel stats → Appeal Score.":"设备端：MobileNet + 像素统计 → 吸引力评分。","Drop a pet photo":"把宠物照片拖到这里","or choose a file.":"或选择文件。","Real photos only — no fake results.":"只用真实照片——不造假。","Run MobileNet (~17 MB)":"运行 MobileNet（~17 MB）","First run downloads ~17 MB. Offline: stats still work.":"首次下载 ~17 MB。离线时统计仍可用。","PHOTO APPEAL SCORE":"照片吸引力评分","Upload to measure brightness, contrast, sharpness, subject size.":"上传后测亮度、对比度、清晰度、主体大小。","Tips appear after analysis.":"分析后给出建议。","Long-wait risk, trained model, run in-browser. No model = no score.":"久待风险，已训练模型，浏览器内运行。无模型 = 无评分。","Photos":"照片数","Videos":"视频数","Quantity":"数量","Breed":"品种","Mixed breed?":"混种？","Colour 1":"颜色 1","Colour 2":"颜色 2","Colour 3":"颜色 3","State":"州","Listing description":"上架描述","characters":"字符","Six DEMO SAMPLE pets, ranked by fit + need.":"六只演示示例宠物，按契合 + 需求排序。","40% trait · 25% species · 20% budget · 15% need":"40% 性格 · 25% 物种 · 20% 预算 · 15% 需求","Budget (RM, demo)":"预算（RM，演示）","Demo board, ranked by need.":"演示榜单，按需求排序。","RM9 pool funds this list top-down.":"RM9 资金池自上而下资助此榜。","Drag the top card to flick through matches.":"横拖顶卡翻看匹配。","zero API cost":"零 API 成本","Templates, no LLM. Edit → generate → copy.":"模板生成，无 LLM。编辑 → 生成 → 复制。","Generated copy":"生成的文案","Near-zero running cost":"运行成本近乎为零","Measured live, 2026-12-18. No server, no per-call API.":"2026-12-18 线上实测。无服务器、无按次 API。","FAQ":"常见问题","Demo price, no payment taken. 70% to the Need-Score sponsorship pool, 30% operations.":"演示价，不收款。70% 进需求评分资助池，30% 运营。","ROC-AUC 0.707 (wait of 31+ days). Prioritises help, not a guarantee; shelters can override.":"ROC-AUC 0.707（等待 31 天以上）。只排优先级，非保证；收容所可覆盖。","Prototype · DEMO SAMPLE pets, RM9 + goals illustrative · No payment · Scores are estimates, not guarantees.":"原型 · 演示示例宠物、RM9 与目标均为示意 · 不收款 · 评分为估计，非保证。","First load ~93 KB":"首载 ~93 KB","First load ~93 KB → 1,000 cold users ≈ 93 MB free bandwidth. No server, no API: RM0 per 1,000 users.":"首载 ~93 KB → 1000 冷用户约 89 MB 免费带宽。无服务器、无 API：每 1000 用户 RM0。","Shelter dashboard":"收容所榜单","Need Score calculator":"需求评分计算器","Fundraising copy generator":"募捐文案生成器","Male":"雄","Female":"雌","Mixed group":"混合组","Yes":"是","No":"否","Not sure":"不确定","Healthy":"健康","Minor injury":"轻伤","Serious injury":"重伤","Not specified":"未注明","Small":"小","Medium":"中","Large":"大","Extra large":"特大","Short":"短","Long":"长","First load: ~93 KB":"首载：~93 KB","Per 1,000 users: RM0":"每 1000 用户：RM0","Browser-side ML":"浏览器端 ML","No APIs":"无 API","gzip. Repeat visits use cache.":"gzip。重复访问走缓存。","1,000 cold visits ≈":"1000 次冷访问约","of free GitHub Pages bandwidth (~0.093% of 100 GB/month). Hosting:":"免费 GitHub Pages 带宽（100 GB/月的 ~0.093%）。托管：","Need Score runs on-device:":"需求评分在设备端运行：","zero server compute":"零服务器计算","MobileNet optional, ~17.2 MB from free CDNs on first click. Photos never leave the device.":"MobileNet 可选，首次点击从免费 CDN 下载 ~17.2 MB。照片不离设备。","Template copy =":"模板文案 =","Retraining takes seconds on free resources. Future payments would go":"免费资源数秒重训。未来付款将","directly to the shelter":"直达收容所","via a licensed provider (fees TBC).":"经持牌支付商（费用待确认）。","Preview will appear here.":"预览将显示在这里。",". MobileNet optional, ~17.2 MB from free CDNs on first click. Photos never leave the device.":"。MobileNet 可选，首次点击从免费 CDN 下载 ~17.2 MB。照片不离设备。",". Retraining takes seconds on free resources. Future payments would go":"。免费资源数秒重训。未来付款将","Model metrics":"模型指标"};
+"Generated copy will appear here…": "生成的文案将显示在这里…", "Hide ✕": "隐藏 ✕", "Undo": "撤销", "Deck finished — full ranked list below.": "牌组翻完了——完整排序在下方。", "↺ Restart deck": "↺ 重翻牌组", "Drag the top card sideways to flick through matches — full list below stays put.": "横拖顶卡甩着翻匹配——下方完整列表不动。", "Analysing pixels…": "正在分析像素…","Questions, answered plainly":"常见问题，直说","Where does the RM9 go?":"RM9 去哪了？","RM9 is an illustrative demo price and no payment is collected on this page. In the model, 70% of makeover revenue enters a sponsorship pool allocated by Need Score to shelter pets, and 30% covers operations.":"RM9 是演示价，本页不收取任何付款。模型中 70% 的优化收入进入按需求评分分配给收容所宠物的资助池，30% 覆盖运营。","How accurate is the Need Score?":"需求评分有多准？","Validation ROC-AUC is 0.707 for predicting a wait of 31+ days. It prioritises help toward long-waiting pets; it is not a guarantee about any individual pet, and shelters can override it.":"预测等待 31 天以上的验证 ROC-AUC 为 0.707。它把帮助优先给久待宠物；不是对任何单只宠物的保证，收容所可覆盖它。","Why RM0 per 1,000 users?":"为什么每 1000 用户 RM0？","Static hosting plus browser-side inference: first load is about 95 KB, so 1,000 cold-cache users use roughly 95 MB of free-tier bandwidth. No server and no per-call API means hosting plus inference stays RM0 per 1,000 monthly users.":"静态托管 + 浏览器端推理：首载约 95 KB，1000 个冷缓存用户约用 95 MB 免费额度带宽。无服务器、无按次 API，托管+推理每 1000 月活用户保持 RM0。","Upload background":"上传背景","Reset default":"恢复默认","RM9 pricing model (demo): owners fund a makeover; revenue goes to the longest-waiting shelter pets, ranked by Need Score (ROC-AUC 0.707).":"RM9 定价模型（演示）：主人付费优化，收益按需求评分（ROC-AUC 0.707）给等待最久的收容所宠物。","Photos on-device":"照片不离设备","Photo score + fixes, in-browser.":"浏览器内照片评分 + 改进建议。","DEMO SAMPLE pets, ranked by fit + need.":"演示示例宠物，按契合 + 需求排序。","Who to feature first.":"先推广谁。","DEMO SAMPLE pets · No payment taken.":"演示示例宠物 · 不收取付款。","real ML":"真实 ML","On-device: MobileNet + pixel stats → Appeal Score.":"设备端：MobileNet + 像素统计 → 吸引力评分。","Drop a pet photo":"把宠物照片拖到这里","or choose a file.":"或选择文件。","Real photos only — no fake results.":"只用真实照片——不造假。","Run MobileNet (~17 MB)":"运行 MobileNet（~17 MB）","First run downloads ~17 MB. Offline: stats still work.":"首次下载 ~17 MB。离线时统计仍可用。","PHOTO APPEAL SCORE":"照片吸引力评分","Upload to measure brightness, contrast, sharpness, subject size.":"上传后测亮度、对比度、清晰度、主体大小。","Tips appear after analysis.":"分析后给出建议。","Long-wait risk, trained model, run in-browser. No model = no score.":"久待风险，已训练模型，浏览器内运行。无模型 = 无评分。","Photos":"照片数","Videos":"视频数","Quantity":"数量","Breed":"品种","Mixed breed?":"混种？","Colour 1":"颜色 1","Colour 2":"颜色 2","Colour 3":"颜色 3","State":"州","Listing description":"上架描述","characters":"字符","Six DEMO SAMPLE pets, ranked by fit + need.":"六只演示示例宠物，按契合 + 需求排序。","40% trait · 25% species · 20% budget · 15% need":"40% 性格 · 25% 物种 · 20% 预算 · 15% 需求","Budget (RM, demo)":"预算（RM，演示）","Demo board, ranked by need.":"演示榜单，按需求排序。","RM9 pool funds this list top-down.":"RM9 资金池自上而下资助此榜。","Drag the top card to flick through matches.":"横拖顶卡翻看匹配。","zero API cost":"零 API 成本","Templates, no LLM. Edit → generate → copy.":"模板生成，无 LLM。编辑 → 生成 → 复制。","Generated copy":"生成的文案","Near-zero running cost":"运行成本近乎为零","Measured live, 2026-12-18. No server, no per-call API.":"2026-12-18 线上实测。无服务器、无按次 API。","FAQ":"常见问题","Demo price, no payment taken. 70% to the Need-Score sponsorship pool, 30% operations.":"演示价，不收款。70% 进需求评分资助池，30% 运营。","ROC-AUC 0.707 (wait of 31+ days). Prioritises help, not a guarantee; shelters can override.":"ROC-AUC 0.707（等待 31 天以上）。只排优先级，非保证；收容所可覆盖。","Prototype · DEMO SAMPLE pets, RM9 + goals illustrative · No payment · Scores are estimates, not guarantees.":"原型 · 演示示例宠物、RM9 与目标均为示意 · 不收款 · 评分为估计，非保证。","First load ~95 KB":"首载 ~95 KB","First load ~95 KB → 1,000 cold users ≈ 95 MB free bandwidth. No server, no API: RM0 per 1,000 users.":"首载 ~95 KB → 1000 冷用户约 95 MB 免费带宽。无服务器、无 API：每 1000 用户 RM0。","Shelter dashboard":"收容所榜单","Need Score calculator":"需求评分计算器","Fundraising copy generator":"募捐文案生成器","Male":"雄","Female":"雌","Mixed group":"混合组","Yes":"是","No":"否","Not sure":"不确定","Healthy":"健康","Minor injury":"轻伤","Serious injury":"重伤","Not specified":"未注明","Small":"小","Medium":"中","Large":"大","Extra large":"特大","Short":"短","Long":"长","First load: ~95 KB":"首载：~95 KB","Per 1,000 users: RM0":"每 1000 用户：RM0","Browser-side ML":"浏览器端 ML","No APIs":"无 API","gzip. Repeat visits use cache.":"gzip。重复访问走缓存。","1,000 cold visits ≈":"1000 次冷访问约","of free GitHub Pages bandwidth (~0.095% of 100 GB/month). Hosting:":"免费 GitHub Pages 带宽（100 GB/月的 ~0.095%）。托管：","Need Score runs on-device:":"需求评分在设备端运行：","zero server compute":"零服务器计算","MobileNet optional, ~17.2 MB from free CDNs on first click. Photos never leave the device.":"MobileNet 可选，首次点击从免费 CDN 下载 ~17.2 MB。照片不离设备。","Template copy =":"模板文案 =","Retraining takes seconds on free resources. Future payments would go":"免费资源数秒重训。未来付款将","directly to the shelter":"直达收容所","via a licensed provider (fees TBC).":"经持牌支付商（费用待确认）。","Preview will appear here.":"预览将显示在这里。",". MobileNet optional, ~17.2 MB from free CDNs on first click. Photos never leave the device.":"。MobileNet 可选，首次点击从免费 CDN 下载 ~17.2 MB。照片不离设备。",". Retraining takes seconds on free resources. Future payments would go":"。免费资源数秒重训。未来付款将","Model metrics":"模型指标"};
+/* ---------- Phase 12: scroll reveal + stagger ----------
+   Cards/sections rise 14px + fade in (transform/opacity only) when they
+   enter the viewport, staggered 45ms apart (capped). Each element
+   reveals once via IntersectionObserver; switching tabs replays the
+   stagger for the new page's in-viewport items. Reduced motion: off. */
+const RV_SEL = ".hero,.entry,section>h2,.card,.faq-card,footer";
+let rvIO = null;
+function rvArm(el) {
+  if (REDUCED || el.dataset.rv) return;
+  el.dataset.rv = "1"; el.classList.add("rv");
+  if (rvIO) rvIO.observe(el);
+}
+function rvPlay(els) {
+  els.forEach((el, i) => {
+    el.style.setProperty("--rv-d", Math.min(i, 6) * 45 + "ms");
+    el.classList.add("in");
+    setTimeout(() => { el.classList.remove("rv", "in");
+      el.style.removeProperty("--rv-d"); }, 300 + Math.min(i, 6) * 45);
+  });
+}
+function rvScan(root) {
+  (root || document).querySelectorAll(RV_SEL).forEach(el => {
+    if (!el.closest(".deck") && !el.classList.contains("pet-card")) rvArm(el);
+  });
+}
+if (!REDUCED && "IntersectionObserver" in window) {
+  rvIO = new IntersectionObserver(entries => {
+    const hit = entries.filter(e => e.isIntersecting).map(e => e.target);
+    hit.forEach(el => rvIO.unobserve(el));
+    if (hit.length) rvPlay(hit);
+  }, { threshold: 0.08, rootMargin: "0px 0px -6% 0px" });
+}
+function rvReplayPage(page) {
+  if (REDUCED || !page) return;
+  const vis = [...page.querySelectorAll(RV_SEL)].filter(el =>
+    !el.closest(".deck") && !el.classList.contains("pet-card") &&
+    el.getBoundingClientRect().top < innerHeight * 0.92);
+  vis.forEach(el => { el.dataset.rv = "1"; el.classList.add("rv"); el.classList.remove("in"); });
+  void page.offsetWidth; /* commit hidden state, then stagger in */
+  rvPlay(vis);
+}
+rvScan(document);
 function showPage(id) {
   document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + id));
   document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("active", a.dataset.nav === id));
   window.scrollTo({ top: 0 });
+  rvReplayPage($("page-" + id));
   location.hash = id;
   if (window.__lensTo) window.__lensTo(id);
 }
@@ -1653,17 +1779,18 @@ function applyLang() {
 (function () {
   const nav = document.querySelector("nav.tabs"), lens = nav.querySelector(".lens");
   const tabs = [...nav.querySelectorAll("a")];
+  const icons = tabs.map(a => a.querySelector(".ic")); let lensW = 52;
   let C = [], x = 0, v = 0, raf = 0, cur = 0, drag = null, suppress = false, pendingV = 0;
   function layout() {
     C = tabs.map(a => a.offsetLeft + a.offsetWidth / 2);
-    lens.style.width = (tabs[0].offsetWidth - 2) + "px";
+    lensW = tabs[0].offsetWidth - 2; lens.style.width = lensW + "px";
     if (!drag && !raf) { x = C[cur]; draw(1); }
   }
   function draw(stretch) {
-    lens.style.transform = "translateX(" + (x - lens.offsetWidth / 2) + "px) scaleX(" + stretch + ") scaleY(" + (1 - (stretch - 1) * 0.45) + ")";
+    lens.style.transform = "translateX(" + (x - lensW / 2) + "px) scaleX(" + stretch + ") scaleY(" + (1 - (stretch - 1) * 0.45) + ")";
     tabs.forEach((a, i) => {
-      const p = Math.max(0, 1 - Math.abs(C[i] - x) / tabs[i].offsetWidth);
-      a.querySelector(".ic").style.transform =
+      const p = Math.max(0, 1 - Math.abs(C[i] - x) / (lensW + 2));
+      icons[i].style.transform =
         "scale(" + (1 + 0.15 * p) + ") translateY(" + (-1.5 * p) + "px)";
       a.classList.toggle("near", p > 0.5);
     });
@@ -1672,15 +1799,17 @@ function applyLang() {
     cur = i;
     if (REDUCED) { x = C[i]; v = 0; draw(1); return; }
     v = vel || 0;
+    lens.style.willChange = "transform";
     cancelAnimationFrame(raf);
     let last = performance.now();
-    const k = 300, c = 2 * 0.6 * Math.sqrt(k); /* stiffness 300, damping ratio 0.6 */
+    const k = 700, c = 2 * 0.75 * Math.sqrt(k); /* stiffness 700, zeta .75: main motion <250ms, slight overshoot */
     const step = t => {
-      const dt = Math.min(0.032, (t - last) / 1000); last = t;
-      v += (-k * (x - C[i]) - c * v) * dt; x += v * dt;
+      const dt = Math.min(0.064, (t - last) / 1000); last = t;
+      const n = Math.max(1, Math.ceil(dt / 0.008)), h = dt / n;
+      for (let j = 0; j < n; j++) { v += (-k * (x - C[i]) - c * v) * h; x += v * h; }
       draw(1 + Math.min(0.18, Math.abs(v) / 2600));
-      if (Math.abs(x - C[i]) > 0.4 || Math.abs(v) > 8) raf = requestAnimationFrame(step);
-      else { x = C[i]; v = 0; raf = 0; draw(1); }
+      if (Math.abs(x - C[i]) > 0.6 || Math.abs(v) > 14) raf = requestAnimationFrame(step);
+      else { x = C[i]; v = 0; raf = 0; draw(1); lens.style.willChange = ""; }
     };
     raf = requestAnimationFrame(step);
   }
@@ -1690,6 +1819,7 @@ function applyLang() {
   };
   nav.addEventListener("dragstart", e => e.preventDefault());
   nav.addEventListener("pointerdown", e => {
+    lens.style.willChange = "transform";
     drag = { sx: e.clientX, lx: e.clientX, lt: performance.now(), vel: 0, moved: false };
     cancelAnimationFrame(raf); raf = 0;
   });
@@ -1762,7 +1892,7 @@ function applyLang() {
       if (REDUCED) { inp.value = to; return; }
       const t0 = performance.now();
       const tick = t => {
-        const p = Math.min(1, (t - t0) / 320), e2 = 1 - Math.pow(1 - p, 3);
+        const p = Math.min(1, (t - t0) / 220), e2 = 1 - Math.pow(1 - p, 3);
         inp.value = Math.round(from + (to - from) * e2);
         if (p < 1) requestAnimationFrame(tick);
       };
