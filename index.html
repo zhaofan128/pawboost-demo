@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f1e9">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NhsVHr6fJ5NklLVe0P3k7Mv0n9Kt/Vog7kDopUWsnq4=' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'sha256-7YzzdzhV+7jmVTUvEnzDueylsgGX91MCOvFLoZRILy0='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://tfhub.dev https://cdn.jsdelivr.net https://storage.googleapis.com; font-src 'self' data:; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4mcglioAXHQz882VflTnPY4JsnBK9hdVa4S225yVw8A=' 'unsafe-eval' https://cdn.jsdelivr.net/npm/@tensorflow/ https://cdn.jsdelivr.net/npm/@tensorflow-models/; style-src 'self' 'sha256-7YzzdzhV+7jmVTUvEnzDueylsgGX91MCOvFLoZRILy0='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://tfhub.dev https://cdn.jsdelivr.net/npm/@tensorflow/ https://cdn.jsdelivr.net/npm/@tensorflow-models/ https://storage.googleapis.com; font-src 'self'; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; manifest-src 'none'; base-uri 'self'; form-action 'self'">
 <title>PawBoost — AI Listing Makeover &amp; Sponsor Match (Prototype)</title>
 <meta name="description" content="Prototype: browser-side photo makeover, need-score model, and sponsor matching for long-waiting shelter pets. Demo data is labelled.">
 <!-- PawBoost single-file prototype, tabbed UI (EN/中文). Optional CDN only for
@@ -818,8 +818,8 @@
 <div class="page active" id="page-home"><div class="hero">
     <span class="badge">PetFinder.my · Malaysia</span>
     <h1>Every pet deserves a listing<br>that gets them home.</h1>
-    <p class="lead">RM9 pricing model (demo): owners fund a makeover; revenue goes to the longest-waiting shelter pets, ranked by Need Score (ROC-AUC 0.707).</p>
-    <div class="chips"><span class="badge">First load ~107 KB</span><span class="badge">RM0 / 1,000 users</span>
+    <p class="lead">Planned model (demo only): an illustrative RM9 makeover fee would support shelter pets ranked by Need Score (ROC-AUC 0.707). Nothing is collected yet — no payment, pool or settlement exists.</p>
+    <div class="chips"><span class="badge">First load ~110 KB</span><span class="badge">RM0 / 1,000 users</span>
       <span class="badge">Photos on-device</span></div>
     <div class="row" style="justify-content:center">
       <a class="btn" href="#makeover" data-nav="makeover">Try the photo makeover →</a></div>
@@ -850,6 +850,8 @@
       </div>
       <div id="cdnNotice" class="notice warn hidden" role="status"></div>
       <p id="photoStatus" class="small" role="status" aria-live="polite"></p>
+      <div><label for="photoPetTarget">Attach photo result to pet</label>
+        <select id="photoPetTarget"></select></div>
       <div class="grid2" style="margin-top:16px">
         <div>
           <img id="previewImg" class="hidden" alt="Your uploaded pet photo preview">
@@ -984,7 +986,7 @@
       <table><thead><tr><th>Priority</th><th>Pet (demo)</th><th>Need level</th>
         <th>Demo goal</th><th>Use</th><th>Status</th><th>Suggested action</th><th>Actions</th></tr></thead>
       <tbody id="shelterRows"></tbody></table></div>
-      <p class="small">RM9 pool funds this list top-down.</p>
+      <p class="small">Planned only: a future pool would prioritise this list top-down. No pool or funds exist yet.</p>
     </div>
   </section></div>
 <div class="page" id="page-copy"><section id="copy">
@@ -1015,22 +1017,22 @@
     <h2><svg class="ic-svg h2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-receipt"/></svg>Near-zero running cost</h2>
     <p class="sub">Measured live, 2026-12-18. No server, no per-call API.</p>
     <div class="grid3">
-      <div class="card"><h3 style="margin-top:0">First load: ~107 KB</h3>
+      <div class="card"><h3 style="margin-top:0">First load: ~110 KB</h3>
         <p class="small">index.html + model.json, gzip measured locally before release. Repeat visits use cache.</p></div>
       <div class="card"><h3 style="margin-top:0">Per 1,000 users: RM0</h3>
-        <p class="small">1,000 cold visits ≈ <b>107 MB</b> of free GitHub Pages bandwidth (~0.107% of 100 GB/month). Hosting: <b>RM0</b>.</p></div>
+        <p class="small">1,000 cold visits ≈ <b>110 MB</b> of free GitHub Pages bandwidth (~0.110% of 100 GB/month). Hosting: <b>RM0</b>.</p></div>
       <div class="card"><h3 style="margin-top:0">Browser-side ML</h3>
         <p class="small">Need Score runs on-device: <b>zero server compute</b>. MobileNet optional, ~17.2 MB from free CDNs on first click. Photos never leave the device.</p></div>
       <div class="card"><h3 style="margin-top:0">No APIs</h3>
-        <p class="small">Template copy = <b>zero API cost</b>. Retraining takes seconds on free resources. Future payments would go <b>directly to the shelter</b> via a licensed provider (fees TBC).</p></div>
+        <p class="small">Template copy = <b>zero API cost</b>. Retraining takes seconds on free resources. Planned only: any future payment route (e.g. via a licensed provider to a shelter) is not set up — nothing is collected or settled here.</p></div>
     </div>
     <div class="card faq-card"><h3 style="margin-top:0">FAQ</h3>
-      <div class="faq"><button type="button" class="faq-q" aria-expanded="false"><span>Where does the RM9 go?</span><span class="chev">›</span></button>
-        <div class="faq-a"><div><p class="small">Demo price, no payment taken. 70% to the Need-Score sponsorship pool, 30% operations.</p></div></div></div>
+      <div class="faq"><button type="button" class="faq-q" aria-expanded="false"><span>Where would the RM9 go?</span><span class="chev">›</span></button>
+        <div class="faq-a"><div><p class="small">Nowhere yet: RM9 is an illustrative demo price, not collected. Planned split if launched: 70% to a sponsorship pool allocated by Need Score, 30% operations — no real pool or settlement yet.</p></div></div></div>
       <div class="faq"><button type="button" class="faq-q" aria-expanded="false"><span>How accurate is the Need Score?</span><span class="chev">›</span></button>
         <div class="faq-a"><div><p class="small">ROC-AUC 0.707 (wait of 31+ days). Prioritises help, not a guarantee; shelters can override.</p></div></div></div>
       <div class="faq"><button type="button" class="faq-q" aria-expanded="false"><span>Why RM0 per 1,000 users?</span><span class="chev">›</span></button>
-        <div class="faq-a"><div><p class="small">First load ~107 KB → 1,000 cold users ≈ 107 MB free bandwidth. No server, no API: RM0 per 1,000 users.</p></div></div></div>
+        <div class="faq-a"><div><p class="small">First load ~110 KB → 1,000 cold users ≈ 110 MB free bandwidth. No server, no API: RM0 per 1,000 users.</p></div></div></div>
     </div>
   </section></div>
   <footer>Prototype · DEMO SAMPLE pets, RM9 + goals illustrative · No payment · Scores are estimates, not guarantees.</footer>
@@ -1179,7 +1181,10 @@ function attachDeckDrag(card) {
       const dir = (dx || vel) >= 0 ? 1 : -1;
       card.style.transform = `translate3d(${dir * (innerWidth * 0.7 + 200)}px,0,0) rotate(${dir * 22}deg)`;
       card.style.opacity = "0";
-      setTimeout(() => { deckQueue.shift(); renderDeck(); }, REDUCED ? 0 : 240);
+      const queueAtFly = deckQueue, flownId = queueAtFly[0] && queueAtFly[0].pet.id;
+      setTimeout(() => { if (deckQueue !== queueAtFly) return; /* re-ranked meanwhile: stale timer */
+        if (deckQueue[0] && deckQueue[0].pet.id === flownId) deckQueue.shift();
+        renderDeck(); }, REDUCED ? 0 : 240);
     } else {
       card.style.transform = "";
       setTimeout(() => { card.style.willChange = ""; }, 300);
@@ -1247,6 +1252,7 @@ function attachSwipeHide(wrapEl, name, onHide) {
       requestAnimationFrame(() => { wrapEl.classList.add("collapsing");
         wrapEl.style.height = "0px"; wrapEl.style.opacity = "0"; wrapEl.style.margin = "0"; });
       setTimeout(() => {
+        if (!wrapEl.isConnected) return; /* list re-rendered meanwhile */
         const parent = wrapEl.parentElement, next = wrapEl.nextSibling;
         wrapEl.remove();
         if (onHide) onHide(true);
@@ -1431,6 +1437,7 @@ function renderStats(s) {
 async function handlePhotoFile(file) {
   if (!file) return;
   const seq = ++photoSeq; classifySeq++;
+  if (window.__clearPendingPhoto) window.__clearPendingPhoto(); /* old photo stats must not attach to a later save */
   const fail = (en, zh) => {
     if (seq !== photoSeq) return;
     clearPhotoState();
@@ -1461,7 +1468,7 @@ async function handlePhotoFile(file) {
     const prev = $("previewImg"); prev.src = url; prev.classList.remove("hidden");
     $("dropThumb").src = url;
     $("noPhoto").classList.add("hidden");
-    $("classifyBtn").disabled = false;
+    $("classifyBtn").disabled = classifyBusy; /* a previous classify may still be running */
     $("photoCancelBtn").classList.remove("hidden");
     $("classifyResult").innerHTML = "";
     $("statList").innerHTML = skeletonHTML(true);
@@ -1485,6 +1492,7 @@ async function handlePhotoFile(file) {
   img.src = url;
 }
 $("photoCancelBtn").addEventListener("click", () => {
+  if (window.__clearPendingPhoto) window.__clearPendingPhoto();
   clearPhotoState(["Photo cleared. Nothing was uploaded.", "照片已清除，未上传任何内容。"]);
   $("statList").innerHTML = '<p class="small">Upload to measure brightness, contrast, sharpness, subject size.</p>';
   $("tipList").innerHTML = '<li class="small">Tips appear after analysis.</li>';
@@ -1560,7 +1568,7 @@ $("classifyBtn").addEventListener("click", async () => {
 });
 
 /* ---------- 3. Need Score: model.json logistic inference ---------- */
-let MODEL = null, modelLoading = false, lastNeedResult = null;
+let MODEL = null, modelLoading = false, modelSeq = 0, needSeq = 0, lastNeedResult = null;
 function validateModel(model) {
   const errors = [], bad = m => { if (errors.length < 8) errors.push(m); };
   const plain = v => v && typeof v === "object" && !Array.isArray(v);
@@ -1604,7 +1612,7 @@ function validateModel(model) {
   }
   const cal = model.calibration;
   if (!plain(cal)) bad("missing calibration");
-  else if (cal.method === "platt") { if (!isFiniteNum(cal.a) || cal.a <= 0 || !isFiniteNum(cal.b)) bad("invalid Platt calibration"); }
+  else if (cal.method === "platt") { if (!isFiniteNum(cal.a) || cal.a <= 0 || cal.a > 100 || !isFiniteNum(cal.b) || Math.abs(cal.b) > 100) bad("invalid Platt calibration"); }
   else if (cal.method === "isotonic") {
     if (!Array.isArray(cal.x) || !Array.isArray(cal.y) || cal.x.length !== cal.y.length || !cal.x.length ||
         cal.x.some((v, i) => !isFiniteNum(v) || v < 0 || v > 1 || (i && v < cal.x[i - 1])) ||
@@ -1634,9 +1642,14 @@ if (model.metrics != null && (!plain(model.metrics) ||
 function setModel(model, sourceLabel) {
   const check = validateModel(model);
   if (!check.ok) {
+    /* Reject the new file but keep any previously validated model working:
+       a bad manual file must not destroy a good model, and no score is
+       ever produced from the rejected file. */
     $("modelNotice").className = "notice err";
-    $("modelNotice").innerHTML = "<b>Model rejected — no score shown.</b> " + esc(check.errors.join("; ")) + ". Retry or load a valid model.json.";
-    MODEL = null; $("needBtn").disabled = true; $("modelMetrics").innerHTML = "";
+    $("modelNotice").innerHTML = "<b>Model rejected — no score from that file.</b> " + esc(check.errors.join("; ")) +
+      (MODEL ? " Previous validated model kept." : " Retry or load a valid model.json.");
+    $("needBtn").disabled = !MODEL;
+    if (!MODEL) $("modelMetrics").innerHTML = "";
     return;
   }
   MODEL = model;
@@ -1670,6 +1683,7 @@ function setModel(model, sourceLabel) {
 }
 async function tryFetchModel() {
   if (modelLoading) return;
+  const seq = ++modelSeq;
   modelLoading = true; $("modelRetryBtn").disabled = true;
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 15000);
   try {
@@ -1677,22 +1691,27 @@ async function tryFetchModel() {
     if (!r.ok) throw new Error("HTTP " + r.status);
     const text = await r.text();
     if (text.length > 2000000) throw new Error("model file too large");
+    if (seq !== modelSeq) return; /* superseded by a manual load */
     setModel(JSON.parse(text), "./model.json");
   } catch (e) {
-    MODEL = null; $("needBtn").disabled = true;
+    if (seq !== modelSeq) return;
+    $("needBtn").disabled = !MODEL;
     $("modelNotice").className = "notice warn";
-    $("modelNotice").innerHTML = "<b>model.json not loaded — no score invented.</b> Check connection, retry, or load it manually.";
-  } finally { clearTimeout(timer); modelLoading = false; $("modelRetryBtn").disabled = false; }
+    $("modelNotice").innerHTML = "<b>model.json not loaded — no score invented.</b> Check connection, retry, or load it manually." +
+      (MODEL ? " Previous validated model kept." : "");
+  } finally { clearTimeout(timer); if (seq === modelSeq) { modelLoading = false; $("modelRetryBtn").disabled = false; } }
 }
 $("modelRetryBtn").addEventListener("click", tryFetchModel);
 tryFetchModel();
 $("modelFile").addEventListener("change", async e => {
-  const f = e.target.files[0]; e.target.value = ""; if (!f || modelLoading) return;
-  if (f.size > 2000000) { setModel(null, f.name); return; }
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  const seq = ++modelSeq; /* manual choice supersedes any in-flight fetch */
+  if (f.size > 2000000) { setModel(null, f.name); modelLoading = false; $("modelRetryBtn").disabled = false; return; }
   modelLoading = true;
-  try { setModel(JSON.parse(await f.text()), f.name); }
-  catch (err) { setModel(null, f.name); }
-  finally { modelLoading = false; }
+  try { const parsed = JSON.parse(await f.text());
+    if (seq === modelSeq) setModel(parsed, f.name); }
+  catch (err) { if (seq === modelSeq) setModel(null, f.name); }
+  finally { if (seq === modelSeq) { modelLoading = false; $("modelRetryBtn").disabled = false; } }
 });
 $("fDesc").addEventListener("input", () => { $("descLen").textContent = $("fDesc").value.length; });
 
@@ -1857,13 +1876,15 @@ $("needForm").addEventListener("submit", e => {
   try { result = predictNeed(MODEL, formRawValues(MODEL), $("fDesc").value); }
   catch (e) { out.innerHTML = '<div class="notice err" role="alert">Model calculation failed safely — no score shown.</div>'; return; }
   const { prob, contribs } = result;
-  lastNeedResult = { prob, level: needLevelFromProb(prob), name: $("fName").value.trim(),
+  const snapshot = { prob, level: needLevelFromProb(prob), name: $("fName").value.trim(),
     species: $("fType").value === "2" ? "cat" : "dog", ageMonths: Number($("fAge").value) || 0,
     at: new Date().toISOString() };
+  lastNeedResult = snapshot;
+  const seq = ++needSeq;
   out.innerHTML = skeletonHTML(true);
-  setTimeout(() => { renderNeedResult(prob, contribs); }, FX_DELAY);
+  setTimeout(() => { if (seq === needSeq) renderNeedResult(prob, contribs, snapshot); }, FX_DELAY);
 });
-function renderNeedResult(prob, contribs) {
+function renderNeedResult(prob, contribs, snapshot) {
   const out = $("needResult");
   const level = prob >= 0.75 ? ["High", "need-high"] : prob >= 0.5 ? ["Elevated", "need-elev"]
               : prob >= 0.3 ? ["Moderate", "need-mod"] : ["Lower", "need-mod"];
@@ -1878,12 +1899,22 @@ function renderNeedResult(prob, contribs) {
       <span class="small">value ${c.x.toFixed(2)} × coef ${c.coef.toFixed(3)}</span>
       <b>${c.contrib >= 0 ? "+" : ""}${c.contrib.toFixed(3)}</b></div>`).join("") +
     `<p class="small">Positive contributions push risk up, negative push it down. This is a statistical
-     estimate to prioritise help (featuring, photo makeover, sponsor funds) — not a judgement of the pet.
-     <button class="secondary" id="useNeedInCopy" type="button" style="padding:6px 14px">Use “${level[0]}” in copy generator ↓</button>
-     <button class="secondary" id="saveNeedPet" type="button" style="padding:6px 14px">Save to local pets</button></p>`;
+     estimate to prioritise help (featuring, photo makeover, planned sponsor support) — not a judgement of the pet.
+     <button class="secondary" id="useNeedInCopy" type="button" style="padding:6px 14px">Use “${level[0]}” in copy generator ↓</button></p>
+     <div class="row"><label for="saveNeedTarget" style="margin:0">Save result to</label>
+     <select id="saveNeedTarget" style="max-width:100%">${window.__petOptionsHTML ? window.__petOptionsHTML(true) : ""}</select>
+     <button class="secondary" id="saveNeedPet" type="button" style="padding:6px 14px">Save to local pets</button>
+     <span class="small" id="saveNeedStatus" role="status"></span></div>
+     <p class="small">Same-name pets are never merged: pick the exact record (name · species · ID · status) or create a new one.</p>`;
   requestAnimationFrame(() => { const m = $("needMeter"); if (m) m.style.transform = "scaleX(" + prob + ")"; });
-  const saveBtn = $("saveNeedPet");
-  if (saveBtn) saveBtn.addEventListener("click", () => { if (window.__saveNeedToPet) window.__saveNeedToPet(lastNeedResult); });
+  const saveBtn = $("saveNeedPet"), saveSel = $("saveNeedTarget");
+  if (saveSel) saveSel.addEventListener("change", () => { if (saveBtn) saveBtn.disabled = false; });
+  if (saveBtn) saveBtn.addEventListener("click", () => {
+    if (saveBtn.disabled) return;
+    saveBtn.disabled = true; /* rapid taps must not create duplicates */
+    const ok = window.__saveNeedToPet && window.__saveNeedToPet(snapshot || lastNeedResult, saveSel ? saveSel.value : "__new__");
+    if (!ok) saveBtn.disabled = false;
+  });
   $("useNeedInCopy").addEventListener("click", () => {
     $("cNeed").value = level[0];
 $("cSpecies").value = $("fType").value === "2" ? "cat" : "dog";
@@ -1909,16 +1940,24 @@ const DEMO_SEED = [
 const PET_STORE_KEY = "pawboost-pets-v1";
 const PET_STATUSES = ["available", "featured", "paused", "adopted"];
 let lastSavedPetId = null, pendingPhotoStats = null;
-function cleanText(v, max) { return typeof v === "string" ? v.trim().slice(0, max) : ""; }
+function cleanText(v, max) {
+  if (typeof v !== "string") return "";
+  let t = v.trim().slice(0, max);
+  if (t && /[\uD800-\uDBFF]/.test(t[t.length - 1])) t = t.slice(0, -1); /* no lone surrogate */
+  return t;
+}
 function sanitizePet(raw, fallbackSource) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const name = cleanText(raw.name, 60); if (!name) return null;
   const species = raw.species === "dog" ? "dog" : raw.species === "cat" ? "cat" : null; if (!species) return null;
-  const ageMonths = Number(raw.ageMonths), goal = Number(raw.goal);
+  const numOk = v => typeof v === "number" || (typeof v === "string" && v.trim() !== "");
+  const ageMonths = numOk(raw.ageMonths) ? Number(raw.ageMonths) : NaN;
+  const goal = numOk(raw.goal) ? Number(raw.goal) : NaN;
   if (!Number.isFinite(ageMonths) || ageMonths < 0 || ageMonths > 240) return null;
   if (!Number.isFinite(goal) || goal < 0 || goal > 100000) return null;
   const idRaw = cleanText(raw.id, 80);
-  const id = /^[A-Za-z0-9_-]{1,80}$/.test(idRaw) ? idRaw :
+  const id = /^[A-Za-z0-9_-]{1,80}$/.test(idRaw) &&
+    !["__proto__", "constructor", "prototype"].includes(idRaw) ? idRaw :
     "pet-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 9);
   const need = ["High", "Elevated", "Moderate", "Lower"].includes(raw.need) ? raw.need : "Moderate";
   const needProb = isFiniteNum(raw.needProb) && raw.needProb >= 0 && raw.needProb <= 1 ? raw.needProb : null;
@@ -1946,27 +1985,104 @@ function sanitizePets(list, fallbackSource) {
   }
   return out;
 }
+const PET_BACKUP_KEY = "pawboost-pets-v1-backup";
+const PET_QUARANTINE_KEY = "pawboost-pets-v1-quarantine";
+/* Parse a stored envelope without touching storage. Accepts the current
+   {version:1,pets:[...]}, a pre-version {pets:[...]} or a bare array
+   (migrated in memory; written back in v1 form on the next save).
+   Unknown future versions and corruption are reported, never guessed. */
+function parsePetStore(raw) {
+  if (raw == null || raw === "") return { pets: null, error: "empty" };
+  let parsed;
+  try { parsed = JSON.parse(raw); } catch (e) { return { pets: null, error: "corrupt-json" }; }
+  let list = null, migrated = false;
+  if (Array.isArray(parsed)) { list = parsed; migrated = true; }
+  else if (parsed && typeof parsed === "object") {
+    if (parsed.version === 1) list = parsed.pets;
+    else if (parsed.version == null && Array.isArray(parsed.pets)) { list = parsed.pets; migrated = true; }
+    else return { pets: null, error: "unknown-version" };
+  } else return { pets: null, error: "corrupt-shape" };
+  const pets = sanitizePets(list, "local");
+  if (!pets) return { pets: null, error: "invalid-records" };
+  return { pets, migrated };
+}
 function loadPets() {
   const saved = safeStore.get(PET_STORE_KEY);
+  const main = parsePetStore(saved);
+  if (main.pets) return main.pets;
   if (saved) {
-    try {
-      const parsed = JSON.parse(saved);
-      const list = sanitizePets(parsed && parsed.pets, "local");
-      if (list) return list;
-    } catch (e) { /* corrupted local data falls back to labelled demo seed */ }
+    /* Main copy unreadable (corrupt / future version): quarantine the raw
+       bytes once so nothing is silently destroyed, then try the backup
+       of the last known-good save before falling back to labelled demo. */
+    if (!safeStore.get(PET_QUARANTINE_KEY) && saved.length <= 500000)
+      safeStore.set(PET_QUARANTINE_KEY, saved);
+    const backup = parsePetStore(safeStore.get(PET_BACKUP_KEY));
+    if (backup.pets) return backup.pets;
   }
   return DEMO_SEED.map(pet => ({ ...pet, traits: [...pet.traits] }));
 }
 let PETS = loadPets();
 function petDataSay(en, zh) { const el = $("petDataStatus"); if (el) el.textContent = isZh() ? zh : en; }
 function savePets() {
+  /* Keep the previous known-good envelope as backup before replacing it;
+     a corrupt main copy is never copied over a good backup. */
+  const prev = safeStore.get(PET_STORE_KEY);
+  if (prev && parsePetStore(prev).pets) safeStore.set(PET_BACKUP_KEY, prev);
   const ok = safeStore.set(PET_STORE_KEY, JSON.stringify({ version: 1, pets: PETS }));
   if (!ok) petDataSay("Storage unavailable/full — changes kept for this session only.", "存储不可用或已满——修改仅保留本次会话。");
   return ok;
 }
 function syncPets(message) {
-  savePets(); rankPets(true); renderShelter();
-  if (message) petDataSay(message[0], message[1]);
+  const stored = savePets(); rankPets(true); renderShelter(); refreshPetSelects();
+  if (message && stored) petDataSay(message[0], message[1]);
+  else if (message) petDataSay(message[0] + " Storage unavailable/full — kept for this session only.",
+                               message[1] + " 存储不可用或已满——仅保留本次会话。");
+}
+function petOptionLabel(p) {
+  return p.name + " · " + p.species + " · #" + String(p.id).slice(-6) + " · " + p.status;
+}
+window.__petOptionsHTML = withNew => {
+  const opts = PETS.map(p => `<option value="${esc(p.id)}">${esc(petOptionLabel(p))}</option>`).join("");
+  const newLabel = isZh() ? "＋ 新建本地宠物" : "＋ New local pet";
+  return (withNew ? `<option value="__new__" selected>${newLabel}</option>` : "") + opts;
+};
+function refreshPetSelects() {
+  const photoSel = $("photoPetTarget");
+  if (photoSel) {
+    const cur = photoSel.value;
+    photoSel.innerHTML = `<option value="">${isZh() ? "暂不关联（保存 Need 时关联）" : "Not attached yet (attach when saving Need)"}</option>` +
+      window.__petOptionsHTML(false);
+    if ([...photoSel.options].some(o => o.value === cur)) photoSel.value = cur;
+  }
+  const saveSel = $("saveNeedTarget");
+  if (saveSel) {
+    const cur = saveSel.value || "__new__";
+    saveSel.innerHTML = window.__petOptionsHTML(true);
+    if ([...saveSel.options].some(o => o.value === cur)) saveSel.value = cur;
+  }
+}
+/* Save a Need result to an explicitly chosen pet ID, or create a new record.
+   Never matches by name+species: same-name pets coexist, nothing is merged.
+   Returns the saved pet, or null if the chosen ID no longer exists. */
+function saveNeedToPets(pets, result, targetId, photoStats) {
+  if (!result || !isFiniteNum(result.prob)) return null;
+  let pet = null;
+  if (targetId && targetId !== "__new__") {
+    pet = pets.find(x => x.id === targetId) || null;
+    if (!pet) return null;
+    pet.ageMonths = clamp(Math.round(result.ageMonths || pet.ageMonths), 0, 240);
+    pet.need = result.level; pet.needProb = result.prob;
+    if (pet.source === "demo") pet.source = "local";
+  } else {
+    pet = sanitizePet({ name: cleanText(result.name, 60) || "Unnamed local pet",
+      species: result.species, ageMonths: result.ageMonths, traits: [],
+      need: result.level, needProb: result.prob, goal: 300, use: "food", status: "available",
+      source: "local", blurb: "Added locally from Need Score." }, "local");
+    if (!pet) return null;
+    pets.push(pet);
+  }
+  if (photoStats) pet.photo = photoStats;
+  return pet;
 }
 function cosine(a, b) {
   let dot = 0, na = 0, nb = 0;
@@ -2036,7 +2152,7 @@ else { hiddenPetIds.delete(pet.id); rankPets(true); }
   lastRanked = ranked; deckQueue = [...ranked]; renderDeck();
   document.querySelectorAll("[data-donate]").forEach(b => b.addEventListener("click", () => {
     const n = $("donateNotice");
-    n.innerHTML = "<b>Demo only — no payment taken.</b> Real sponsorship would need a licensed provider and shelter confirmation.";
+    n.innerHTML = "<b>Demo only — no payment taken.</b> No real sponsorship, pool or settlement exists yet; that would need a licensed provider and shelter confirmation.";
     n.classList.remove("hidden"); n.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" });
   }));
   document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => {
@@ -2095,7 +2211,7 @@ b.goal - a.goal || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
       <select class="status-select" id="status-${esc(p.id)}" data-status="${esc(p.id)}">
       ${PET_STATUSES.map(st => `<option value="${st}"${st === p.status ? " selected" : ""}>${st}</option>`).join("")}</select></td>
     <td class="small">${p.status === "adopted" ? "Adopted — excluded from matching" :
-      p.need === "High" ? "Feature first + photo makeover + sponsor push" :
+      p.need === "High" ? "Feature first + photo makeover + planned sponsor push" :
       p.need === "Elevated" ? "Feature this week + refresh photos" : "Keep listed; re-check need score monthly"}</td>
     <td><button class="secondary mini-btn" type="button" data-delete-pet="${esc(p.id)}">Delete</button></td></tr>`).join("")
     : '<tr><td colspan="8">No local pets yet. Add one above or reset demo pets.</td></tr>';
@@ -2107,12 +2223,17 @@ b.goal - a.goal || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
   document.querySelectorAll("[data-delete-pet]").forEach(btn => btn.addEventListener("click", () => {
     const idx = PETS.findIndex(x => x.id === btn.dataset.deletePet); if (idx < 0) return;
     const [removed] = PETS.splice(idx, 1);
+    hiddenPetIds.delete(removed.id);
+    if (lastSavedPetId === removed.id) lastSavedPetId = null;
     syncPets(["Deleted locally. Undo available briefly.", "已在本设备删除，可短暂撤销。"]);
     showUndo(removed.name, () => { PETS.splice(Math.min(idx, PETS.length), 0, removed); syncPets(); });
   }));
 }
 /* Local data actions + cross-page hooks (Need/Photo -> same pet record). */
+let addPetBusy = false;
 $("addPetBtn").addEventListener("click", () => {
+  if (addPetBusy) return; addPetBusy = true;
+  setTimeout(() => { addPetBusy = false; }, 350);
   if (!checkText("newPetName", "Pet name") || !checkNum("newPetGoal", 0, 100000, "Goal", true)) return;
   const pet = sanitizePet({ name: $("newPetName").value, species: $("newPetSpecies").value,
     ageMonths: 12, traits: [], need: "Moderate", goal: Number($("newPetGoal").value),
@@ -2129,13 +2250,16 @@ $("exportPetsBtn").addEventListener("click", () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   petDataSay("Exported local pet JSON.", "已导出本地宠物 JSON。");
 });
+let importSeq = 0;
 $("importPetsFile").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  const seq = ++importSeq;
   if (f.size > 1000000) { petDataSay("Import file is over 1 MB.", "导入文件超过 1 MB。"); return; }
   try {
     const parsed = JSON.parse(await f.text());
+    if (seq !== importSeq) return; /* a newer import superseded this one */
     const list = sanitizePets(Array.isArray(parsed) ? parsed : parsed.pets, "imported");
-    if (!list) throw new Error("invalid");
+    if (!list || !list.length) throw new Error("invalid"); /* empty import must not wipe existing pets */
     PETS = list.map(pet => ({ ...pet, source: "imported" }));
     syncPets(["Imported " + PETS.length + " pets locally.", "已在本设备导入 " + PETS.length + " 只宠物。"]);
   } catch (err) { petDataSay("Import failed — file was not valid pet JSON.", "导入失败——不是有效的宠物 JSON。"); }
@@ -2145,33 +2269,35 @@ $("resetPetsBtn").addEventListener("click", () => {
   lastSavedPetId = null;
   syncPets(["Demo pets restored locally.", "演示宠物已在本设备恢复。"]);
 });
-window.__saveNeedToPet = result => {
-  if (!result || !isFiniteNum(result.prob)) return;
-  const name = cleanText(result.name, 60) || "Unnamed local pet";
-  let pet = PETS.find(x => x.name.toLowerCase() === name.toLowerCase() && x.species === result.species);
+window.__saveNeedToPet = (result, targetId) => {
+  const pet = saveNeedToPets(PETS, result, targetId, pendingPhotoStats);
+  if (pet) pendingPhotoStats = null; /* consumed: never attach stale photo to the next pet */
+  const status = $("saveNeedStatus");
   if (!pet) {
-    pet = sanitizePet({ name, species: result.species, ageMonths: result.ageMonths, traits: [],
-      need: result.level, needProb: result.prob, goal: 300, use: "food", status: "available",
-      source: "local", blurb: "Added locally from Need Score." }, "local");
-    PETS.push(pet);
-  } else {
-    pet.ageMonths = clamp(Math.round(result.ageMonths || pet.ageMonths), 0, 240);
-    pet.need = result.level; pet.needProb = result.prob;
-    if (pet.source === "demo") pet.source = "local";
+    if (status) status.textContent = isZh() ? "所选宠物已不存在，未保存（不会按名字合并）。" :
+      "Chosen pet no longer exists — not saved (never merged by name).";
+    refreshPetSelects();
+    return false;
   }
-  if (pendingPhotoStats) pet.photo = pendingPhotoStats;
   lastSavedPetId = pet.id;
-  syncPets(["Need Score saved to local pet “" + pet.name + "”.", "需求评分已保存到本地宠物「" + pet.name + "」。"]);
+  if (status) status.textContent = (isZh() ? "已保存到 " : "Saved to ") + petOptionLabel(pet);
+  syncPets(["Need Score saved to local pet “" + pet.name + "” (#" + String(pet.id).slice(-6) + ").",
+            "需求评分已保存到本地宠物「" + pet.name + "」（#" + String(pet.id).slice(-6) + "）。"]);
   showPage("match");
+  return true;
 };
+window.__clearPendingPhoto = () => { pendingPhotoStats = null; };
 window.__attachPhotoToPet = stats => {
   pendingPhotoStats = { appeal: stats.appeal, brightness: stats.brightness,
     sharpness: stats.sharpness, subjectPct: stats.subjectPct, at: new Date().toISOString() };
-  const pet = PETS.find(x => x.id === lastSavedPetId);
-  if (pet) { pet.photo = pendingPhotoStats; syncPets(); }
+  const sel = $("photoPetTarget");
+  const targetId = (sel && sel.value) || lastSavedPetId;
+  const pet = PETS.find(x => x.id === targetId);
+  if (pet) { pet.photo = pendingPhotoStats; pendingPhotoStats = null; lastSavedPetId = pet.id; syncPets(); }
 };
 rankPets(true);
 renderShelter();
+refreshPetSelects();
 
 /* ---------- 5. Template copy generator (zero API cost) ---------- */
 let copyDirty = false;
@@ -2193,7 +2319,7 @@ const useZh = use === "vet"? "兽医护理": use === "food"? "食物": "食物�
 $("copyOut").value =
 `认识 ${name}——一只 ${age} 个月大的${speciesZh}，正在马来西亚寻找领养家庭。
 记录中的性格：${traits.length? traits.join("、"): "尚未填写（发布前请补充）"}。需求等级标记为 ${need}。
-演示/本地目标：RM${goal}，计划用于${useZh}。捐赠前请向收容所确认收款方式与用途；本草稿不证明款项已收到或已支付。
+规划/演示目标：RM${goal}，计划用于${useZh}。本页不收取任何款项，也没有真实资金池或结算；捐赠前请向收容所确认收款方式与用途，本草稿不证明款项已收到或已支付。
 不能领养也可以分享。Terima kasih!
 #AdoptDontShop #PetFinderMY #SponsorAPet`;
 } else {
@@ -2201,7 +2327,7 @@ const ageText = age < 12? age + "-month-old": (age / 12).toFixed(age % 12? 1: 0)
 $("copyOut").value =
 `[Draft — please verify] Meet ${name} — a ${ageText} ${species} looking for a home in Malaysia.
 Listed traits: ${traits.length? traits.join(", "): "not provided yet (add before posting)"}. Need level is marked ${need}.
-Demo/local goal: RM${goal}, intended for ${useText}. Please confirm payment details and use with the shelter before donating; this draft does not confirm receipt or payment.
+Planned/demo goal: RM${goal}, intended for ${useText}. No payment is collected here and no real pool or settlement exists yet; please confirm payment details and use with the shelter before donating. This draft does not confirm receipt or payment.
 Can't adopt? Share this listing. Terima kasih!
 #AdoptDontShop #PetFinderMY #SponsorAPet`;
 }
@@ -2237,17 +2363,19 @@ copyMorphTimer = setTimeout(() => { btn.classList.remove("copied"); btn.textCont
 });
 generateCopy();
 /* ---------- Tab navigation + language ---------- */
-const ZH = {"Home": "首页", "Photo": "照片", "Need": "需求", "Match": "匹配", "Copy": "文案", "Cost": "成本", "Photo Makeover": "照片优化", "Need Score": "需求评分", "Sponsor Match": "捐赠匹配", "Shelter": "收容所", "Copy Generator": "文案生成", "PROTOTYPE · DEMO": "原型 · 演示", "For PetFinder.my shelters & pet owners · Malaysia": "面向 PetFinder.my 收容所与宠物主人 · 马来西亚", "Every pet deserves a listing": "每只宠物都值得一个", "that gets them home.": "能让它回家的主页。", "Try the photo makeover →": "试试照片优化 →", "Sponsor a pet": "资助一只宠物", "Shelter board": "收容所榜单", "Pet owner makeover": "主人照片优化", "Upload a photo: real in-browser ML checks it and scores its appeal, with concrete fixes.": "上传照片：浏览器内真实 ML 检查并评分，给出具体改进建议。", "Tell us your preferences; we rank demo sample pets by fit": "告诉我们偏好；我们按契合度与需求为演示宠物排序，并说明理由。", "Free priority board: which long-waiting pets to feature first, and where funds go.": "免费优先级榜：先推广哪些久待宠物，资金流向哪里。", "How it works": "运作方式", "Owners pay a small fee (illustrative": "主人付一笔小费（演示价", "RM9 demo price": "RM9", ") for an AI photo check + listing copy makeover. That revenue is pooled and directed — using an ML “long-wait risk / need score” — to shelter pets who have waited the longest.": "）做 AI 照片检查 + 文案优化。收益汇入资金池，按 ML「久待风险 / 需求评分」分配给等待最久的收容所宠物。", "Donors are matched to the pets who need them most. Shelters see a free priority board. Runs almost entirely in your browser: near-zero running cost.": "捐赠者匹配到最需要帮助的宠物；收容所免费看优先级榜。几乎全在浏览器运行，成本近零。", "Prototype for a Kaggle PetFinder.my project. Sample pets, prices and goals marked “demo” are illustrative — not real listings. No payment is collected anywhere on this page.": "Kaggle PetFinder.my 参赛原型。标「demo」的示例宠物、价格与目标均为示意，非真实上架；本页不收取任何付款。", "real ML, in your browser": "浏览器内真实 ML", "Your photo never leaves this device. TensorFlow.js + MobileNet (loaded from a CDN on demand) classify the image; canvas pixel statistics measure brightness, contrast, sharpness and subject size. Together they form a Photo Appeal Score.": "照片不离开本设备。TensorFlow.js + MobileNet（按需 CDN 加载）分类图片；画布像素统计测亮度、对比度、清晰度与主体大小，合成照片吸引力评分。", "Drop a pet photo here": "把宠物照片拖到这里", "or choose a file (JPG/PNG).": "或选择文件（JPG/PNG）。", "No photo handy? The statistics + classifier only run on a real image you provide — we don't fake a result.": "没照片？统计与分类只对你提供的真实图片运行——我们不造假结果。", "Preview will appear here.": "预览将显示在这里。", "Run MobileNet classifier (CDN)": "运行 MobileNet 分类（CDN）", "PHOTO APPEAL SCORE (from measured image statistics)": "照片吸引力评分（实测图像统计）", "Upload a photo to compute brightness, contrast, sharpness (Laplacian variance) and subject occupancy — all measured from its actual pixels.": "上传照片计算亮度、对比度、清晰度（Laplacian 方差）与主体占比——全部实测像素。", "How to improve this photo": "如何改进这张照片", "Tips appear after analysis, based on the measured values.": "分析后按实测值给出建议。", "trained model, if provided": "已训练模型", "Type": "类型", "Age (months)": "年龄（月）", "Gender": "性别", "Vaccinated": "已接种", "Dewormed": "已驱虫", "Sterilized": "已绝育", "Health": "健康", "Adoption fee (RM)": "领养费（RM）", "Number of photos (PhotoAmt)": "照片数量", "Maturity size": "成年体型", "Fur length": "毛长", "Quantity (pets in listing)": "数量（同帖宠物数）", "Pet name (blank if unnamed)": "宠物名（无名留空）", "Mixed breed (second breed present)?": "混种？", "Main colour (dataset colour ID 1–7)": "主色（数据集颜色 ID 1–7）", "Second colour (0 = none)": "第二色（0=无）", "Third colour (0 = none)": "第三色（0=无）", "Number of videos (VideoAmt)": "视频数量", "Listing description (feeds text statistics + TF-IDF text model)": "上架描述（喂给文本统计 + TF-IDF 模型）", "Compute Need Score": "计算需求评分", "Load model.json manually…": "手动加载 model.json…", "demo sample pets": "演示示例宠物", "Species preference": "物种偏好", "Personality you love": "喜欢的性格", "Your budget (RM, one-off demo)": "你的预算（RM，演示）", "Rank my matches": "为我排序匹配", "Urgent first": "紧急优先", "Formula: 40% trait cosine + 25% species + 20% budget fit + 15% need level.": "公式：40% 性格余弦 + 25% 物种 + 20% 预算契合 + 15% 需求等级。", "demo board": "演示榜单", "Priority": "优先级", "Pet (demo)": "宠物（演示）", "Need level": "需求等级", "Demo goal": "演示目标", "Use": "用途", "Suggested action": "建议动作", "template-based · zero API cost": "模板生成 · 零 API 成本", "Pet name": "宠物名", "Species": "物种", "Personality (comma-separated)": "性格（逗号分隔）", "Goal (RM)": "目标（RM）", "Funds used for": "资金用途", "Generate copy": "生成文案", "Copy to clipboard": "复制到剪贴板", "Generated listing copy (template-based — review before posting)": "生成的文案（模板式——发布前请检查）", "Why this costs almost nothing to run": "为什么运行成本近乎为零", "No preference": "无偏好", "Cat": "猫", "Dog": "狗", "Cuddly": "黏人", "Calm": "安静", "Playful": "好玩", "Gentle": "温顺", "Independent": "独立", "Energetic": "精力旺盛", "High": "高", "Elevated": "较高", "Moderate": "中等", "Lower": "较低", "Food": "食物", "Vet care": "兽医护理", "Food & vet care": "食物与兽医护理", "e.g. Mimi": "如 Mimi", "e.g. Gentle, litter-trained, loves sunny windows…": "如：温顺、会用猫砂、爱晒太阳…", "Brightness (mean luminance)":"亮度（平均明度）","Contrast (luminance σ)":"对比度（明度 σ）",
+const ZH = {"Home": "首页", "Photo": "照片", "Need": "需求", "Match": "匹配", "Copy": "文案", "Cost": "成本", "Photo Makeover": "照片优化", "Need Score": "需求评分", "Sponsor Match": "捐赠匹配", "Shelter": "收容所", "Copy Generator": "文案生成", "PROTOTYPE · DEMO": "原型 · 演示", "For PetFinder.my shelters & pet owners · Malaysia": "面向 PetFinder.my 收容所与宠物主人 · 马来西亚", "Every pet deserves a listing": "每只宠物都值得一个", "that gets them home.": "能让它回家的主页。", "Try the photo makeover →": "试试照片优化 →", "Sponsor a pet": "资助一只宠物", "Shelter board": "收容所榜单", "Pet owner makeover": "主人照片优化", "Upload a photo: real in-browser ML checks it and scores its appeal, with concrete fixes.": "上传照片：浏览器内真实 ML 检查并评分，给出具体改进建议。", "Tell us your preferences; we rank demo sample pets by fit": "告诉我们偏好；我们按契合度与需求为演示宠物排序，并说明理由。", "Free priority board: which long-waiting pets to feature first, and where planned funds would go.": "免费优先级榜：先推广哪些久待宠物，规划资金计划流向哪里。", "How it works": "运作方式", "Owners would pay a small fee (illustrative, planned": "主人计划付一笔小费（示意价、规划中", "RM9 demo price": "RM9", ") for an AI photo check + listing copy makeover. Planned only: that revenue would be pooled and directed — using an ML “long-wait risk / need score” — to shelter pets who have waited the longest. Nothing is collected yet.": "）做 AI 照片检查 + 文案优化。仅为规划：收益计划汇入资金池，按 ML「久待风险 / 需求评分」分配给等待最久的收容所宠物。目前不收取任何款项。", "Planned: donors would be matched to the pets who need them most. Shelters see a free priority board. Runs almost entirely in your browser: near-zero running cost.": "规划中：捐赠者计划匹配到最需要帮助的宠物；收容所免费看优先级榜。几乎全在浏览器运行，成本近零。", "Prototype for a Kaggle PetFinder.my project. Sample pets, prices and goals marked “demo” are illustrative — not real listings. No payment is collected anywhere on this page.": "Kaggle PetFinder.my 参赛原型。标「demo」的示例宠物、价格与目标均为示意，非真实上架；本页不收取任何付款。", "real ML, in your browser": "浏览器内真实 ML", "Your photo never leaves this device. TensorFlow.js + MobileNet (loaded from a CDN on demand) classify the image; canvas pixel statistics measure brightness, contrast, sharpness and subject size. Together they form a Photo Appeal Score.": "照片不离开本设备。TensorFlow.js + MobileNet（按需 CDN 加载）分类图片；画布像素统计测亮度、对比度、清晰度与主体大小，合成照片吸引力评分。", "Drop a pet photo here": "把宠物照片拖到这里", "or choose a file (JPG/PNG).": "或选择文件（JPG/PNG）。", "No photo handy? The statistics + classifier only run on a real image you provide — we don't fake a result.": "没照片？统计与分类只对你提供的真实图片运行——我们不造假结果。", "Preview will appear here.": "预览将显示在这里。", "Run MobileNet classifier (CDN)": "运行 MobileNet 分类（CDN）", "PHOTO APPEAL SCORE (from measured image statistics)": "照片吸引力评分（实测图像统计）", "Upload a photo to compute brightness, contrast, sharpness (Laplacian variance) and subject occupancy — all measured from its actual pixels.": "上传照片计算亮度、对比度、清晰度（Laplacian 方差）与主体占比——全部实测像素。", "How to improve this photo": "如何改进这张照片", "Tips appear after analysis, based on the measured values.": "分析后按实测值给出建议。", "trained model, if provided": "已训练模型", "Type": "类型", "Age (months)": "年龄（月）", "Gender": "性别", "Vaccinated": "已接种", "Dewormed": "已驱虫", "Sterilized": "已绝育", "Health": "健康", "Adoption fee (RM)": "领养费（RM）", "Number of photos (PhotoAmt)": "照片数量", "Maturity size": "成年体型", "Fur length": "毛长", "Quantity (pets in listing)": "数量（同帖宠物数）", "Pet name (blank if unnamed)": "宠物名（无名留空）", "Mixed breed (second breed present)?": "混种？", "Main colour (dataset colour ID 1–7)": "主色（数据集颜色 ID 1–7）", "Second colour (0 = none)": "第二色（0=无）", "Third colour (0 = none)": "第三色（0=无）", "Number of videos (VideoAmt)": "视频数量", "Listing description (feeds text statistics + TF-IDF text model)": "上架描述（喂给文本统计 + TF-IDF 模型）", "Compute Need Score": "计算需求评分", "Load model.json manually…": "手动加载 model.json…", "demo sample pets": "演示示例宠物", "Species preference": "物种偏好", "Personality you love": "喜欢的性格", "Your budget (RM, one-off demo)": "你的预算（RM，演示）", "Rank my matches": "为我排序匹配", "Urgent first": "紧急优先", "Formula: 40% trait cosine + 25% species + 20% budget fit + 15% need level.": "公式：40% 性格余弦 + 25% 物种 + 20% 预算契合 + 15% 需求等级。", "demo board": "演示榜单", "Priority": "优先级", "Pet (demo)": "宠物（演示）", "Need level": "需求等级", "Demo goal": "演示目标", "Use": "用途", "Suggested action": "建议动作", "template-based · zero API cost": "模板生成 · 零 API 成本", "Pet name": "宠物名", "Species": "物种", "Personality (comma-separated)": "性格（逗号分隔）", "Goal (RM)": "目标（RM）", "Funds used for": "资金用途", "Generate copy": "生成文案", "Copy to clipboard": "复制到剪贴板", "Generated listing copy (template-based — review before posting)": "生成的文案（模板式——发布前请检查）", "Why this costs almost nothing to run": "为什么运行成本近乎为零", "No preference": "无偏好", "Cat": "猫", "Dog": "狗", "Cuddly": "黏人", "Calm": "安静", "Playful": "好玩", "Gentle": "温顺", "Independent": "独立", "Energetic": "精力旺盛", "High": "高", "Elevated": "较高", "Moderate": "中等", "Lower": "较低", "Food": "食物", "Vet care": "兽医护理", "Food & vet care": "食物与兽医护理", "e.g. Mimi": "如 Mimi", "e.g. Gentle, litter-trained, loves sunny windows…": "如：温顺、会用猫砂、爱晒太阳…", "Brightness (mean luminance)":"亮度（平均明度）","Contrast (luminance σ)":"对比度（明度 σ）",
 "Sharpness (Laplacian variance)":"清晰度（Laplacian 方差）","Subject occupancy (approx.)":"主体占比（近似）",
 "Model metrics":"模型指标（model.json 报告值）",
 "Biggest drivers for this pet":"这只宠物的主要驱动因素","match":"匹配度","Need level":"需求等级",
 "Demo goal":"演示目标","Sponsor":"资助","Write copy":"写文案","DEMO SAMPLE":"演示示例",
-"Generated copy will appear here…": "生成的文案将显示在这里…", "Hide ✕": "隐藏 ✕", "Undo": "撤销", "Deck finished — full ranked list below.": "牌组翻完了——完整排序在下方。", "↺ Restart deck": "↺ 重翻牌组", "Drag the top card sideways to flick through matches — full list below stays put.": "横拖顶卡甩着翻匹配——下方完整列表不动。", "Analysing pixels…": "正在分析像素…","Questions, answered plainly":"常见问题，直说","Where does the RM9 go?":"RM9 去哪了？","RM9 is an illustrative demo price and no payment is collected on this page. In the model, 70% of makeover revenue enters a sponsorship pool allocated by Need Score to shelter pets, and 30% covers operations.":"RM9 是演示价，本页不收取任何付款。模型中 70% 的优化收入进入按需求评分分配给收容所宠物的资助池，30% 覆盖运营。","How accurate is the Need Score?":"需求评分有多准？","Validation ROC-AUC is 0.707 for predicting a wait of 31+ days. It prioritises help toward long-waiting pets; it is not a guarantee about any individual pet, and shelters can override it.":"预测等待 31 天以上的验证 ROC-AUC 为 0.707。它把帮助优先给久待宠物；不是对任何单只宠物的保证，收容所可覆盖它。","Why RM0 per 1,000 users?":"为什么每 1000 用户 RM0？","Static hosting plus browser-side inference: first load is about 107 KB, so 1,000 cold-cache users use roughly 107 MB of free-tier bandwidth. No server and no per-call API means hosting plus inference stays RM0 per 1,000 monthly users.":"静态托管 + 浏览器端推理：首载约 107 KB，1000 个冷缓存用户约用 107 MB 免费额度带宽。无服务器、无按次 API，托管+推理每 1000 月活用户保持 RM0。","Upload background":"上传背景","Reset default":"恢复默认","RM9 pricing model (demo): owners fund a makeover; revenue goes to the longest-waiting shelter pets, ranked by Need Score (ROC-AUC 0.707).":"RM9 定价模型（演示）：主人付费优化，收益按需求评分（ROC-AUC 0.707）给等待最久的收容所宠物。","Photos on-device":"照片不离设备","Photo score + fixes, in-browser.":"浏览器内照片评分 + 改进建议。","DEMO SAMPLE pets, ranked by fit + need.":"演示示例宠物，按契合 + 需求排序。","Who to feature first.":"先推广谁。","DEMO SAMPLE pets · No payment taken.":"演示示例宠物 · 不收取付款。","real ML":"真实 ML","On-device: MobileNet + pixel stats → Appeal Score.":"设备端：MobileNet + 像素统计 → 吸引力评分。","Drop a pet photo":"把宠物照片拖到这里","or choose a file.":"或选择文件。","Real photos only — no fake results.":"只用真实照片——不造假。","Run MobileNet (~17 MB)":"运行 MobileNet（~17 MB）","First run downloads ~17 MB. Offline: stats still work.":"首次下载 ~17 MB。离线时统计仍可用。","PHOTO APPEAL SCORE":"照片吸引力评分","Upload to measure brightness, contrast, sharpness, subject size.":"上传后测亮度、对比度、清晰度、主体大小。","Tips appear after analysis.":"分析后给出建议。","Long-wait risk, trained model, run in-browser. No model = no score.":"久待风险，已训练模型，浏览器内运行。无模型 = 无评分。","Photos":"照片数","Videos":"视频数","Quantity":"数量","Breed":"品种","Mixed breed?":"混种？","Colour 1":"颜色 1","Colour 2":"颜色 2","Colour 3":"颜色 3","State":"州","Listing description":"上架描述","characters":"字符","Six DEMO SAMPLE pets, ranked by fit + need.":"六只演示示例宠物，按契合 + 需求排序。","40% trait · 25% species · 20% budget · 15% need":"40% 性格 · 25% 物种 · 20% 预算 · 15% 需求","Budget (RM, demo)":"预算（RM，演示）","Demo board, ranked by need.":"演示榜单，按需求排序。","RM9 pool funds this list top-down.":"RM9 资金池自上而下资助此榜。","Drag the top card to flick through matches.":"横拖顶卡翻看匹配。","zero API cost":"零 API 成本","Templates, no LLM. Edit → generate → copy.":"模板生成，无 LLM。编辑 → 生成 → 复制。","Generated copy":"生成的文案","Near-zero running cost":"运行成本近乎为零","Measured live, 2026-12-18. No server, no per-call API.":"2026-12-18 线上实测。无服务器、无按次 API。","FAQ":"常见问题","Demo price, no payment taken. 70% to the Need-Score sponsorship pool, 30% operations.":"演示价，不收款。70% 进需求评分资助池，30% 运营。","ROC-AUC 0.707 (wait of 31+ days). Prioritises help, not a guarantee; shelters can override.":"ROC-AUC 0.707（等待 31 天以上）。只排优先级，非保证；收容所可覆盖。","Prototype · DEMO SAMPLE pets, RM9 + goals illustrative · No payment · Scores are estimates, not guarantees.":"原型 · 演示示例宠物、RM9 与目标均为示意 · 不收款 · 评分为估计，非保证。","First load ~107 KB":"首载 ~107 KB","First load ~107 KB → 1,000 cold users ≈ 107 MB free bandwidth. No server, no API: RM0 per 1,000 users.":"首载 ~107 KB → 1000 冷用户约 107 MB 免费带宽。无服务器、无 API：每 1000 用户 RM0。","Shelter dashboard":"收容所榜单","Need Score calculator":"需求评分计算器","Fundraising copy generator":"募捐文案生成器","Male":"雄","Female":"雌","Mixed group":"混合组","Yes":"是","No":"否","Not sure":"不确定","Healthy":"健康","Minor injury":"轻伤","Serious injury":"重伤","Not specified":"未注明","Small":"小","Medium":"中","Large":"大","Extra large":"特大","Short":"短","Long":"长","First load: ~107 KB":"首载：~107 KB","Per 1,000 users: RM0":"每 1000 用户：RM0","Browser-side ML":"浏览器端 ML","No APIs":"无 API","gzip. Repeat visits use cache.":"gzip。重复访问走缓存。","1,000 cold visits ≈":"1000 次冷访问约","of free GitHub Pages bandwidth (~0.107% of 100 GB/month). Hosting:":"免费 GitHub Pages 带宽（100 GB/月的 ~0.107%）。托管：","Need Score runs on-device:":"需求评分在设备端运行：","zero server compute":"零服务器计算","MobileNet optional, ~17.2 MB from free CDNs on first click. Photos never leave the device.":"MobileNet 可选，首次点击从免费 CDN 下载 ~17.2 MB。照片不离设备。","Template copy =":"模板文案 =","Retraining takes seconds on free resources. Future payments would go":"免费资源数秒重训。未来付款将","directly to the shelter":"直达收容所","via a licensed provider (fees TBC).":"经持牌支付商（费用待确认）。","Preview will appear here.":"预览将显示在这里。",". MobileNet optional, ~17.2 MB from free CDNs on first click. Photos never leave the device.":"。MobileNet 可选，首次点击从免费 CDN 下载 ~17.2 MB。照片不离设备。",". Retraining takes seconds on free resources. Future payments would go":"。免费资源数秒重训。未来付款将","Model metrics":"模型指标","Upload a pet photo":"上传宠物照片","Tap to choose, or drop an image here.":"点按选择，或把图片拖到这里。",
+"Generated copy will appear here…": "生成的文案将显示在这里…", "Hide ✕": "隐藏 ✕", "Undo": "撤销", "Deck finished — full ranked list below.": "牌组翻完了——完整排序在下方。", "↺ Restart deck": "↺ 重翻牌组", "Drag the top card sideways to flick through matches — full list below stays put.": "横拖顶卡甩着翻匹配——下方完整列表不动。", "Analysing pixels…": "正在分析像素…","Questions, answered plainly":"常见问题，直说","Where would the RM9 go?":"RM9 计划去哪？","RM9 is an illustrative demo price and no payment is collected on this page. Planned split if launched: 70% to a sponsorship pool allocated by Need Score, 30% operations. No real pool or settlement exists yet.":"RM9 是示意演示价，本页不收取任何付款。若将来上线，规划分账为 70% 进按需求评分分配的资助池、30% 运营。目前没有真实资金池或结算。","How accurate is the Need Score?":"需求评分有多准？","Validation ROC-AUC is 0.707 for predicting a wait of 31+ days. It prioritises help toward long-waiting pets; it is not a guarantee about any individual pet, and shelters can override it.":"预测等待 31 天以上的验证 ROC-AUC 为 0.707。它把帮助优先给久待宠物；不是对任何单只宠物的保证，收容所可覆盖它。","Why RM0 per 1,000 users?":"为什么每 1000 用户 RM0？","Static hosting plus browser-side inference: first load is about 110 KB, so 1,000 cold-cache users use roughly 110 MB of free-tier bandwidth. No server and no per-call API means hosting plus inference stays RM0 per 1,000 monthly users.":"静态托管 + 浏览器端推理：首载约 110 KB，1000 个冷缓存用户约用 110 MB 免费额度带宽。无服务器、无按次 API，托管+推理每 1000 月活用户保持 RM0。","Upload background":"上传背景","Reset default":"恢复默认","Planned model (demo only): an illustrative RM9 makeover fee would support shelter pets ranked by Need Score (ROC-AUC 0.707). Nothing is collected yet — no payment, pool or settlement exists.":"规划模型（仅演示）：示意价 RM9 的优化费计划用于支持按需求评分（ROC-AUC 0.707）排序的收容所宠物。目前不收取任何款项——没有真实付款、资金池或结算。","Photos on-device":"照片不离设备","Photo score + fixes, in-browser.":"浏览器内照片评分 + 改进建议。","DEMO SAMPLE pets, ranked by fit + need.":"演示示例宠物，按契合 + 需求排序。","Who to feature first.":"先推广谁。","DEMO SAMPLE pets · No payment taken.":"演示示例宠物 · 不收取付款。","real ML":"真实 ML","On-device: MobileNet + pixel stats → Appeal Score.":"设备端：MobileNet + 像素统计 → 吸引力评分。","Drop a pet photo":"把宠物照片拖到这里","or choose a file.":"或选择文件。","Real photos only — no fake results.":"只用真实照片——不造假。","Run MobileNet (~17 MB)":"运行 MobileNet（~17 MB）","First run downloads ~17 MB. Offline: stats still work.":"首次下载 ~17 MB。离线时统计仍可用。","PHOTO APPEAL SCORE":"照片吸引力评分","Upload to measure brightness, contrast, sharpness, subject size.":"上传后测亮度、对比度、清晰度、主体大小。","Tips appear after analysis.":"分析后给出建议。","Long-wait risk, trained model, run in-browser. No model = no score.":"久待风险，已训练模型，浏览器内运行。无模型 = 无评分。","Photos":"照片数","Videos":"视频数","Quantity":"数量","Breed":"品种","Mixed breed?":"混种？","Colour 1":"颜色 1","Colour 2":"颜色 2","Colour 3":"颜色 3","State":"州","Listing description":"上架描述","characters":"字符","Six DEMO SAMPLE pets, ranked by fit + need.":"六只演示示例宠物，按契合 + 需求排序。","40% trait · 25% species · 20% budget · 15% need":"40% 性格 · 25% 物种 · 20% 预算 · 15% 需求","Budget (RM, demo)":"预算（RM，演示）","Demo board, ranked by need.":"演示榜单，按需求排序。","Planned only: a future pool would prioritise this list top-down. No pool or funds exist yet.":"仅为规划：未来资金池计划自上而下优先此榜。目前没有资金池或资金。","Drag the top card to flick through matches.":"横拖顶卡翻看匹配。","zero API cost":"零 API 成本","Templates, no LLM. Edit → generate → copy.":"模板生成，无 LLM。编辑 → 生成 → 复制。","Generated copy":"生成的文案","Near-zero running cost":"运行成本近乎为零","Measured live, 2026-12-18. No server, no per-call API.":"2026-12-18 线上实测。无服务器、无按次 API。","FAQ":"常见问题","Nowhere yet: RM9 is an illustrative demo price, not collected. Planned split if launched: 70% to a sponsorship pool allocated by Need Score, 30% operations — no real pool or settlement yet.":"目前哪也不去：RM9 是示意演示价，不收取。若将来上线，规划分账为 70% 进按需求评分分配的资助池、30% 运营——目前没有真实资金池或结算。","ROC-AUC 0.707 (wait of 31+ days). Prioritises help, not a guarantee; shelters can override.":"ROC-AUC 0.707（等待 31 天以上）。只排优先级，非保证；收容所可覆盖。","Prototype · DEMO SAMPLE pets, RM9 + goals illustrative · No payment · Scores are estimates, not guarantees.":"原型 · 演示示例宠物、RM9 与目标均为示意 · 不收款 · 评分为估计，非保证。","First load ~110 KB":"首载 ~110 KB","First load ~110 KB → 1,000 cold users ≈ 110 MB free bandwidth. No server, no API: RM0 per 1,000 users.":"首载 ~110 KB → 1000 冷用户约 110 MB 免费带宽。无服务器、无 API：每 1000 用户 RM0。","Shelter dashboard":"收容所榜单","Need Score calculator":"需求评分计算器","Fundraising copy generator":"募捐文案生成器","Male":"雄","Female":"雌","Mixed group":"混合组","Yes":"是","No":"否","Not sure":"不确定","Healthy":"健康","Minor injury":"轻伤","Serious injury":"重伤","Not specified":"未注明","Small":"小","Medium":"中","Large":"大","Extra large":"特大","Short":"短","Long":"长","First load: ~110 KB":"首载：~110 KB","Per 1,000 users: RM0":"每 1000 用户：RM0","Browser-side ML":"浏览器端 ML","No APIs":"无 API","gzip. Repeat visits use cache.":"gzip。重复访问走缓存。","1,000 cold visits ≈":"1000 次冷访问约","of free GitHub Pages bandwidth (~0.110% of 100 GB/month). Hosting:":"免费 GitHub Pages 带宽（100 GB/月的 ~0.110%）。托管：","Need Score runs on-device:":"需求评分在设备端运行：","zero server compute":"零服务器计算","MobileNet optional, ~17.2 MB from free CDNs on first click. Photos never leave the device.":"MobileNet 可选，首次点击从免费 CDN 下载 ~17.2 MB。照片不离设备。","Template copy =":"模板文案 =","Retraining takes seconds on free resources. Planned only: any future payment route (e.g. via a licensed provider to a shelter) is not set up — nothing is collected or settled here.":"免费资源数秒重训。仅为规划：未来付款路径（如经持牌支付商给收容所）尚未建立——本页不收取、不结算任何款项。","Preview will appear here.":"预览将显示在这里。",". MobileNet optional, ~17.2 MB from free CDNs on first click. Photos never leave the device.":"。MobileNet 可选，首次点击从免费 CDN 下载 ~17.2 MB。照片不离设备。",". Retraining takes seconds on free resources. Planned only: any future payment route (e.g. via a licensed provider to a shelter) is not set up — nothing is collected or settled here.":"。免费资源数秒重训。仅为规划：未来付款路径（如经持牌支付商给收容所）尚未建立——本页不收取、不结算任何款项。","Model metrics":"模型指标","Upload a pet photo":"上传宠物照片","Tap to choose, or drop an image here.":"点按选择，或把图片拖到这里。",
 "Local pet data":"本地宠物数据","Pet name":"宠物名","Goal (RM)":"目标（RM）","Add local pet":"添加本地宠物",
 "Export JSON":"导出 JSON","Import JSON":"导入 JSON","Reset demo pets":"恢复演示宠物",
 "Demo pets are labelled. Edits stay in this browser only (localStorage) — not shared, not a shelter database.":"演示宠物有标注。修改只存在本浏览器（localStorage），不共享，不是收容所数据库。",
 "Same local data as Sponsor Match, ranked by need.":"与捐赠匹配同一份本地数据，按需求排序。",
 "Status":"状态","Actions":"操作","Cancel photo":"取消照片","Retry model":"重试模型",
+"Attach photo result to pet":"把照片评分关联到宠物","Save result to":"保存结果到","Save to local pets":"保存到本地宠物",
+"Same-name pets are never merged: pick the exact record (name · species · ID · status) or create a new one.":"同名宠物永不合并：请选择准确记录（名字 · 物种 · ID · 状态）或新建一只。",
 "Model scope & calibration":"模型范围与校准","Generated copy (editable)":"生成的文案（可编辑）",
 "Draft only — verify every fact before posting. Nothing here proves a donation was received or paid to a shelter.":"仅为草稿——发布前核实每项事实。本页不证明捐款已收到或已支付给收容所。",
 "DEMO SAMPLE / local pets, ranked by fit + need. Match % is fit, not adoption probability.":"演示示例 / 本地宠物，按契合 + 需求排序。匹配 % 是契合度，不是领养概率。"};
@@ -2323,7 +2451,7 @@ function applyLang() {
     el.placeholder = (LANG === "zh" && ZH[el._ph]) ? ZH[el._ph] : el._ph;
   });
   $("langBtn").textContent = LANG === "zh" ? "EN" : "中文";
-  rankPets(true, true); renderShelter(); if (!copyDirty) generateCopy();
+  rankPets(true, true); renderShelter(); refreshPetSelects(); if (!copyDirty) generateCopy();
   if (window._lastStats) renderStats(window._lastStats);
 }
 
@@ -2487,6 +2615,7 @@ function applyLang() {
   const KEY = "pawboost-bg-v1", TKEY = "pawboost-bg-theme-v1",
     btn = $("bgBtn"), menu = $("bgMenu"), input = $("bgInput"), status = $("bgStatus");
   const say = (en, zh) => { status.textContent = LANG === "zh" ? zh : en; };
+  let bgSeq = 0;
   /* Phase 10: sample wallpaper luminance (overall + top/bottom strips,
      where header/footer/tab bar sit) and pick a readable text theme. */
   const luminance = img => {
@@ -2531,8 +2660,9 @@ const dark = safeStore.get(TKEY) === "dark";
   document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
   $("bgUploadBtn").addEventListener("click", () => input.click());
   $("bgResetBtn").addEventListener("click", () => {
+    bgSeq++; /* cancel any in-flight background upload */
     safeStore.remove(KEY); safeStore.remove(TKEY);
-    apply(null); say("Default background restored.", "已恢复默认背景。"); }); let bgSeq = 0;
+    apply(null); say("Default background restored.", "已恢复默认背景。"); });
 input.addEventListener("change", async () => {
 const file = input.files[0]; input.value = "";
 if (!file) return;

@@ -1,0 +1,5 @@
+# PawBoost test dependencies (pinned to the versions the suite was verified with).
+# Pillow is only needed to regenerate image fixtures; the tests themselves
+# use the committed fixtures and generate damaged/oversize samples in code.
+playwright==1.66.0
+Pillow==13.0.0
