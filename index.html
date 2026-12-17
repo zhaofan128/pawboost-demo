@@ -696,6 +696,84 @@
   @media(prefers-reduced-motion:reduce){
     .rv{opacity:1;transform:none;transition:none}
     .skel::after{animation:none}}
+
+  /* ---- Phase 13 (2026-12-18): upload zone, dark contrast, drag perf ----
+     1) Photo upload: native file control hidden, whole dashed glass zone
+        is the button (camera icon + label + filename/thumb after pick).
+     2) Contrast: hero lead/label/tag/tab-icon/disabled colours were
+        hard-coded for the light theme and vanished on dark wallpaper;
+        now theme variables, dark glass deepened slightly.
+     3) Drag perf: deck/pet cards carry backdrop blur(16px); moving them
+        re-blurred the wallpaper every frame on the phone. While dragging:
+        backdrop off + near-opaque fill, transition none, will-change
+        transform, translate3d, rAF-merged moves, cached next card, and
+        chrome refraction paused. Glass returns on release. */
+  :root{--muted:#6e5844;--lead:#57432f;--label:#4c3a2c}
+  .hero p.lead{color:var(--lead)}
+  label{color:var(--label)}
+  nav.tabs a{color:#6d5c48}
+  nav.tabs a .ic{color:#7d6c56}
+  .fx:focus-within label{color:var(--teal)}
+  .fx input:focus,.fx select:focus,.fx textarea:focus{border-color:var(--teal)}
+  button:disabled{background:#e7d9c4;color:#66513c}
+  /* upload zone */
+  .drop{cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;
+    padding:30px 20px 24px;border:2px dashed rgba(196,138,74,.65);border-radius:20px;
+    background:linear-gradient(160deg,rgba(255,253,248,.62),rgba(255,244,226,.42));
+    transition:border-color .15s,background-color .15s,transform .15s var(--spring-soft);
+    -webkit-tap-highlight-color:transparent;user-select:none}
+  .drop:hover{border-color:var(--brand)}
+  .drop:active{transform:scale(.992)}
+  .drop:focus-visible{outline:3px solid rgba(15,118,110,.55);outline-offset:2px}
+  .drop.drag-over{border-color:var(--brand);border-style:solid;
+    background:linear-gradient(160deg,rgba(255,240,221,.85),rgba(255,227,194,.70))}
+  .drop-ic{width:58px;height:58px;display:grid;place-items:center;border-radius:50%;
+    color:var(--brand-dark);background:linear-gradient(145deg,rgba(255,240,221,.95),rgba(255,227,194,.85));
+    box-shadow:inset 0 1px 0 #fff,var(--shadow-sm);transition:transform .18s var(--spring)}
+  .drop-ic .ic-svg{width:29px;height:29px}
+  .drop.drag-over .drop-ic{transform:scale(1.10)}
+  .drop-title{margin:4px 0 0;font-size:17px;color:var(--ink)}
+  .drop-sub,.drop-note{margin:0}
+  .drop-file{display:flex;align-items:center;gap:9px;margin:6px 0 0;max-width:100%;
+    padding:5px 14px 5px 5px;border-radius:999px;font-size:13.5px;font-weight:650;color:var(--ink);
+    background:rgba(255,255,255,.72);border:1px solid var(--line-strong)}
+  .drop-file img{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}
+  .drop-file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* dark theme contrast */
+  body.theme-dark{--muted:#f0e4d6;--lead:#f7ecdd;--label:#f3e9dd}
+  body.theme-dark .hero{background:linear-gradient(160deg,rgba(34,26,22,.68),rgba(24,19,17,.55))}
+  body.theme-dark .card,body.theme-dark .entry,body.theme-dark .deck-card{
+    background:linear-gradient(150deg,rgba(30,24,22,.64),rgba(22,18,17,.52))}
+  body.theme-dark .tag{color:#ffd9ae}
+  body.theme-dark .mono{background:rgba(255,255,255,.16)}
+  body.theme-dark .pet-emoji{background:linear-gradient(145deg,rgba(255,154,77,.32),rgba(255,196,107,.20));color:#ffc38f}
+  body.theme-dark nav.tabs a .ic{color:#e8dccb}
+  body.theme-dark nav.tabs a.active .ic,body.theme-dark nav.tabs a.near .ic{color:#ffc38f}
+  body.theme-dark button:disabled{background:rgba(255,255,255,.16);color:#e2d3c0}
+  body.theme-dark input::placeholder,body.theme-dark textarea::placeholder{color:rgba(255,244,230,.74)}
+  body.theme-dark .drop{border-color:rgba(255,190,140,.55);
+    background:linear-gradient(160deg,rgba(38,30,26,.55),rgba(28,22,20,.42))}
+  body.theme-dark .drop.drag-over{border-color:var(--brand);
+    background:linear-gradient(160deg,rgba(80,52,30,.62),rgba(58,38,24,.55))}
+  body.theme-dark .drop-ic{color:#ffc38f;
+    background:linear-gradient(145deg,rgba(255,154,77,.34),rgba(255,196,107,.20));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),var(--shadow-sm)}
+  body.theme-dark .drop-file{background:rgba(30,25,23,.62);border-color:rgba(255,255,255,.34)}
+  /* drag performance */
+  .dragging-card{transition:none!important;will-change:transform;
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+    box-shadow:0 18px 42px rgba(60,35,15,.30)!important}
+  body:not(.theme-dark) .dragging-card{
+    background:linear-gradient(150deg,rgba(255,253,249,.97),rgba(255,246,233,.95))!important}
+  body.theme-dark .dragging-card{
+    background:linear-gradient(150deg,rgba(40,32,28,.95),rgba(29,23,21,.93))!important}
+  .deck.dragging .deck-card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  body.card-drag header.top::before,body.card-drag nav.tabs::before,
+  body.card-drag nav.tabs .lens::before{backdrop-filter:none;-webkit-backdrop-filter:none}
+  body.card-drag header.top{background:rgba(255,252,246,.88)}
+  body.card-drag nav.tabs{background:rgba(255,252,246,.86)}
+  body.theme-dark.card-drag header.top{background:rgba(26,21,19,.88)}
+  body.theme-dark.card-drag nav.tabs{background:rgba(26,21,19,.86)}
 </style>
 </head>
 <body>
@@ -726,7 +804,7 @@
     <span class="badge">PetFinder.my · Malaysia</span>
     <h1>Every pet deserves a listing<br>that gets them home.</h1>
     <p class="lead">RM9 pricing model (demo): owners fund a makeover; revenue goes to the longest-waiting shelter pets, ranked by Need Score (ROC-AUC 0.707).</p>
-    <div class="chips"><span class="badge">First load ~95 KB</span><span class="badge">RM0 / 1,000 users</span>
+    <div class="chips"><span class="badge">First load ~97 KB</span><span class="badge">RM0 / 1,000 users</span>
       <span class="badge">Photos on-device</span></div>
     <div class="row" style="justify-content:center">
       <a class="btn" href="#makeover" data-nav="makeover">Try the photo makeover →</a></div>
@@ -747,10 +825,13 @@
     <h2><svg class="ic-svg h2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-camera"/></svg>Photo Makeover <span class="badge">real ML</span></h2>
     <p class="sub">On-device: MobileNet + pixel stats → Appeal Score.</p>
     <div class="card">
-      <div class="drop" id="dropZone">
-        <p style="margin:0 0 10px"><b>Drop a pet photo</b> or choose a file.</p>
-        <input type="file" id="photoInput" accept="image/*" aria-label="Upload pet photo">
-        <p class="small">Real photos only — no fake results.</p>
+      <div class="drop" id="dropZone" role="button" tabindex="0" aria-label="Upload pet photo">
+        <span class="drop-ic" aria-hidden="true"><svg class="ic-svg" viewBox="0 0 24 24"><use href="#ic-camera"/></svg></span>
+        <p class="drop-title"><b>Upload a pet photo</b></p>
+        <p class="drop-sub small">Tap to choose, or drop an image here.</p>
+        <p class="drop-file hidden" id="dropFile"><img id="dropThumb" alt=""><span id="dropName"></span></p>
+        <p class="drop-note small">Real photos only — no fake results.</p>
+        <input type="file" id="photoInput" accept="image/*" class="hidden" aria-label="Upload pet photo">
       </div>
       <div id="cdnNotice" class="notice warn hidden" role="status"></div>
       <div class="grid2" style="margin-top:16px">
@@ -896,10 +977,10 @@
     <h2><svg class="ic-svg h2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-receipt"/></svg>Near-zero running cost</h2>
     <p class="sub">Measured live, 2026-12-18. No server, no per-call API.</p>
     <div class="grid3">
-      <div class="card"><h3 style="margin-top:0">First load: ~95 KB</h3>
-        <p class="small">index.html 115,639 B → <b>36,401 B</b> gzip; model.json 145,251 B → <b>52,482 B</b> gzip. Repeat visits use cache.</p></div>
+      <div class="card"><h3 style="margin-top:0">First load: ~97 KB</h3>
+        <p class="small">index.html 146,333 B → <b>43,727 B</b> gzip; model.json 145,251 B → <b>52,837 B</b> gzip. Repeat visits use cache.</p></div>
       <div class="card"><h3 style="margin-top:0">Per 1,000 users: RM0</h3>
-        <p class="small">1,000 cold visits ≈ <b>95 MB</b> of free GitHub Pages bandwidth (~0.095% of 100 GB/month). Hosting: <b>RM0</b>.</p></div>
+        <p class="small">1,000 cold visits ≈ <b>97 MB</b> of free GitHub Pages bandwidth (~0.097% of 100 GB/month). Hosting: <b>RM0</b>.</p></div>
       <div class="card"><h3 style="margin-top:0">Browser-side ML</h3>
         <p class="small">Need Score runs on-device: <b>zero server compute</b>. MobileNet optional, ~17.2 MB from free CDNs on first click. Photos never leave the device.</p></div>
       <div class="card"><h3 style="margin-top:0">No APIs</h3>
@@ -911,7 +992,7 @@
       <div class="faq"><button type="button" class="faq-q" aria-expanded="false"><span>How accurate is the Need Score?</span><span class="chev">›</span></button>
         <div class="faq-a"><div><p class="small">ROC-AUC 0.707 (wait of 31+ days). Prioritises help, not a guarantee; shelters can override.</p></div></div></div>
       <div class="faq"><button type="button" class="faq-q" aria-expanded="false"><span>Why RM0 per 1,000 users?</span><span class="chev">›</span></button>
-        <div class="faq-a"><div><p class="small">First load ~95 KB → 1,000 cold users ≈ 95 MB free bandwidth. No server, no API: RM0 per 1,000 users.</p></div></div></div>
+        <div class="faq-a"><div><p class="small">First load ~97 KB → 1,000 cold users ≈ 97 MB free bandwidth. No server, no API: RM0 per 1,000 users.</p></div></div></div>
     </div>
   </section></div>
   <footer>Prototype · DEMO SAMPLE pets, RM9 + goals illustrative · No payment · Scores are estimates, not guarantees.</footer>
@@ -983,36 +1064,54 @@ function renderDeck() {
 }
 function attachDeckDrag(card) {
   if (!card) return;
-  let startX = 0, startY = 0, dx = 0, lastX = 0, lastT = 0, vel = 0, dragging = false;
+  const deckEl = card.parentElement;
+  const next = deckEl.querySelector('[data-deck="1"]'); /* cached: no per-move DOM query */
+  let startX = 0, dx = 0, lastX = 0, lastT = 0, vel = 0, dragging = false;
+  let rafId = 0, pendingX = null;
+  const apply = () => {
+    rafId = 0;
+    if (pendingX === null) return;
+    dx = pendingX - startX; pendingX = null;
+    card.style.transform = `translate3d(${dx}px,0,0) rotate(${dx / 18}deg)`;
+    if (next) { const t = Math.min(1, Math.abs(dx) / 160);
+      next.style.transform = `scale(${0.95 + 0.05 * t}) translate3d(0,${12 - 12 * t}px,0)`;
+      next.style.opacity = 0.75 + 0.25 * t; }
+  };
   card.addEventListener("pointerdown", e => {
-    dragging = true; startX = lastX = e.clientX; startY = e.clientY; dx = 0; vel = 0;
+    dragging = true; startX = lastX = e.clientX; dx = 0; vel = 0;
     lastT = performance.now(); card.setPointerCapture(e.pointerId);
-    card.style.transition = "none";
+    card.classList.remove("pop"); /* pop animation would override follow transform */
+    card.classList.add("dragging-card"); deckEl.classList.add("dragging");
+    document.body.classList.add("card-drag");
+    if (next) next.style.transition = "none";
   });
   card.addEventListener("pointermove", e => {
     if (!dragging) return;
-    dx = e.clientX - startX;
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
+    const pt = evs && evs.length ? evs[evs.length - 1] : e;
     const now = performance.now();
-    if (now > lastT) vel = (e.clientX - lastX) / (now - lastT);
-    lastX = e.clientX; lastT = now;
-    card.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`;
-    const next = card.parentElement.querySelector('[data-deck="1"]');
-    if (next) { const t = Math.min(1, Math.abs(dx) / 160);
-      next.style.transform = `scale(${0.95 + 0.05 * t}) translateY(${12 - 12 * t}px)`;
-      next.style.opacity = 0.75 + 0.25 * t; }
+    if (now > lastT) vel = (pt.clientX - lastX) / (now - lastT);
+    lastX = pt.clientX; lastT = now;
+    pendingX = pt.clientX;
+    if (!rafId) rafId = requestAnimationFrame(apply); /* merge moves to one write/frame */
   });
   const release = () => {
     if (!dragging) return; dragging = false;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    if (pendingX !== null) apply();
     const fly = Math.abs(dx) > 110 || Math.abs(vel) > 0.55;
-    card.style.transition = "transform .30s var(--spring),opacity .18s"; card.style.willChange = "transform";
+    card.classList.remove("dragging-card"); deckEl.classList.remove("dragging");
+    document.body.classList.remove("card-drag");
+    card.style.transition = "transform .28s var(--spring),opacity .18s";
+    card.style.willChange = "transform";
     if (fly) {
       const dir = (dx || vel) >= 0 ? 1 : -1;
-      card.style.transform = `translateX(${dir * (innerWidth * 0.7 + 200)}px) rotate(${dir * 22}deg)`;
+      card.style.transform = `translate3d(${dir * (innerWidth * 0.7 + 200)}px,0,0) rotate(${dir * 22}deg)`;
       card.style.opacity = "0";
       setTimeout(() => { deckQueue.shift(); renderDeck(); }, REDUCED ? 0 : 240);
     } else {
       card.style.transform = "";
-      const next = card.parentElement.querySelector('[data-deck="1"]');
+      setTimeout(() => { card.style.willChange = ""; }, 300);
       if (next) { next.style.transition = "transform .22s var(--spring-soft),opacity .18s";
         next.style.transform = "scale(0.95) translateY(12px)"; next.style.opacity = "0.75"; }
     }
@@ -1039,22 +1138,39 @@ function attachSwipeHide(wrapEl, name) {
     if (e.target.closest("button")) return;
     active = true; horiz = false; dx = 0; startX = e.clientX; startY = e.clientY;
   });
+  let rafId = 0, pendingDx = null;
+  const applySwipe = () => {
+    rafId = 0;
+    if (pendingDx !== null)
+      card.style.transform = `translate3d(${Math.min(0, pendingDx)}px,0,0)`;
+    pendingDx = null;
+  };
   card.addEventListener("pointermove", e => {
     if (!active) return;
-    dx = e.clientX - startX;
-    const dy = e.clientY - startY;
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
+    const pt = evs && evs.length ? evs[evs.length - 1] : e;
+    dx = pt.clientX - startX;
+    const dy = pt.clientY - startY;
     if (!horiz && Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-      horiz = true; card.setPointerCapture(e.pointerId); card.style.transition = "none";
+      horiz = true; card.setPointerCapture(e.pointerId);
+      card.classList.add("dragging-card");
+      document.body.classList.add("card-drag");
     }
-    if (horiz) card.style.transform = `translateX(${Math.min(0, dx)}px)`;
+    if (horiz) { pendingDx = dx;
+      if (!rafId) rafId = requestAnimationFrame(applySwipe); }
   });
   const release = () => {
     if (!active) return; active = false;
     if (!horiz) return;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    applySwipe();
+    card.classList.remove("dragging-card");
+    document.body.classList.remove("card-drag");
     const w = wrapEl.offsetWidth;
-    card.style.transition = "transform .28s var(--spring)";
+    card.style.transition = "transform .26s var(--spring)";
+    card.style.willChange = "transform";
     if (dx < -Math.min(140, w * 0.45)) {
-      card.style.transform = `translateX(${-w - 40}px)`;
+      card.style.transform = `translate3d(${-w - 40}px,0,0)`;
       const h = wrapEl.offsetHeight;
       wrapEl.style.height = h + "px";
       requestAnimationFrame(() => { wrapEl.classList.add("collapsing");
@@ -1066,7 +1182,8 @@ function attachSwipeHide(wrapEl, name) {
           wrapEl.style.cssText = ""; card.style.transform = "";
           parent.insertBefore(wrapEl, next); });
       }, REDUCED ? 0 : 240);
-    } else card.style.transform = "";
+    } else { card.style.transform = "";
+      setTimeout(() => { card.style.willChange = ""; }, 300); }
   };
   card.addEventListener("pointerup", release);
   card.addEventListener("pointercancel", release);
@@ -1226,6 +1343,9 @@ function renderStats(s) {
 
 function handlePhotoFile(file) {
   if (!file) return;
+  const df = $("dropFile");
+  if (df) { $("dropName").textContent = file.name || "photo";
+    df.classList.remove("hidden"); }
   $("statList").innerHTML = skeletonHTML(true);
   $("tipList").innerHTML = '<li class="small">Analysing pixels…</li>';
   const url = URL.createObjectURL(file);
@@ -1234,6 +1354,7 @@ function handlePhotoFile(file) {
     currentImg = img;
     const prev = $("previewImg");
     prev.src = url; prev.classList.remove("hidden");
+    const th = $("dropThumb"); if (th) th.src = url;
     $("noPhoto").classList.add("hidden");
     $("classifyBtn").disabled = false;
     $("classifyResult").innerHTML = "";
@@ -1245,8 +1366,11 @@ function handlePhotoFile(file) {
 }
 $("photoInput").addEventListener("change", e => handlePhotoFile(e.target.files[0]));
 const dz = $("dropZone");
-["dragover","dragenter"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.style.borderColor = "var(--brand)"; }));
-["dragleave","drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.style.borderColor = ""; }));
+dz.addEventListener("click", e => { if (e.target.id !== "photoInput") $("photoInput").click(); });
+dz.addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("photoInput").click(); } });
+["dragover","dragenter"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("drag-over"); }));
+["dragleave","drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("drag-over"); }));
 dz.addEventListener("drop", e => handlePhotoFile(e.dataTransfer.files[0]));
 
 /* MobileNet via CDN, loaded on demand with an explicit offline fallback. */
@@ -1685,7 +1809,7 @@ const ZH = {"Home": "首页", "Photo": "照片", "Need": "需求", "Match": "匹
 "Model metrics":"模型指标（model.json 报告值）",
 "Biggest drivers for this pet":"这只宠物的主要驱动因素","match":"匹配度","Need level":"需求等级",
 "Demo goal":"演示目标","Sponsor":"资助","Write copy":"写文案","DEMO SAMPLE":"演示示例",
-"Generated copy will appear here…": "生成的文案将显示在这里…", "Hide ✕": "隐藏 ✕", "Undo": "撤销", "Deck finished — full ranked list below.": "牌组翻完了——完整排序在下方。", "↺ Restart deck": "↺ 重翻牌组", "Drag the top card sideways to flick through matches — full list below stays put.": "横拖顶卡甩着翻匹配——下方完整列表不动。", "Analysing pixels…": "正在分析像素…","Questions, answered plainly":"常见问题，直说","Where does the RM9 go?":"RM9 去哪了？","RM9 is an illustrative demo price and no payment is collected on this page. In the model, 70% of makeover revenue enters a sponsorship pool allocated by Need Score to shelter pets, and 30% covers operations.":"RM9 是演示价，本页不收取任何付款。模型中 70% 的优化收入进入按需求评分分配给收容所宠物的资助池，30% 覆盖运营。","How accurate is the Need Score?":"需求评分有多准？","Validation ROC-AUC is 0.707 for predicting a wait of 31+ days. It prioritises help toward long-waiting pets; it is not a guarantee about any individual pet, and shelters can override it.":"预测等待 31 天以上的验证 ROC-AUC 为 0.707。它把帮助优先给久待宠物；不是对任何单只宠物的保证，收容所可覆盖它。","Why RM0 per 1,000 users?":"为什么每 1000 用户 RM0？","Static hosting plus browser-side inference: first load is about 95 KB, so 1,000 cold-cache users use roughly 95 MB of free-tier bandwidth. No server and no per-call API means hosting plus inference stays RM0 per 1,000 monthly users.":"静态托管 + 浏览器端推理：首载约 95 KB，1000 个冷缓存用户约用 95 MB 免费额度带宽。无服务器、无按次 API，托管+推理每 1000 月活用户保持 RM0。","Upload background":"上传背景","Reset default":"恢复默认","RM9 pricing model (demo): owners fund a makeover; revenue goes to the longest-waiting shelter pets, ranked by Need Score (ROC-AUC 0.707).":"RM9 定价模型（演示）：主人付费优化，收益按需求评分（ROC-AUC 0.707）给等待最久的收容所宠物。","Photos on-device":"照片不离设备","Photo score + fixes, in-browser.":"浏览器内照片评分 + 改进建议。","DEMO SAMPLE pets, ranked by fit + need.":"演示示例宠物，按契合 + 需求排序。","Who to feature first.":"先推广谁。","DEMO SAMPLE pets · No payment taken.":"演示示例宠物 · 不收取付款。","real ML":"真实 ML","On-device: MobileNet + pixel stats → Appeal Score.":"设备端：MobileNet + 像素统计 → 吸引力评分。","Drop a pet photo":"把宠物照片拖到这里","or choose a file.":"或选择文件。","Real photos only — no fake results.":"只用真实照片——不造假。","Run MobileNet (~17 MB)":"运行 MobileNet（~17 MB）","First run downloads ~17 MB. Offline: stats still work.":"首次下载 ~17 MB。离线时统计仍可用。","PHOTO APPEAL SCORE":"照片吸引力评分","Upload to measure brightness, contrast, sharpness, subject size.":"上传后测亮度、对比度、清晰度、主体大小。","Tips appear after analysis.":"分析后给出建议。","Long-wait risk, trained model, run in-browser. No model = no score.":"久待风险，已训练模型，浏览器内运行。无模型 = 无评分。","Photos":"照片数","Videos":"视频数","Quantity":"数量","Breed":"品种","Mixed breed?":"混种？","Colour 1":"颜色 1","Colour 2":"颜色 2","Colour 3":"颜色 3","State":"州","Listing description":"上架描述","characters":"字符","Six DEMO SAMPLE pets, ranked by fit + need.":"六只演示示例宠物，按契合 + 需求排序。","40% trait · 25% species · 20% budget · 15% need":"40% 性格 · 25% 物种 · 20% 预算 · 15% 需求","Budget (RM, demo)":"预算（RM，演示）","Demo board, ranked by need.":"演示榜单，按需求排序。","RM9 pool funds this list top-down.":"RM9 资金池自上而下资助此榜。","Drag the top card to flick through matches.":"横拖顶卡翻看匹配。","zero API cost":"零 API 成本","Templates, no LLM. Edit → generate → copy.":"模板生成，无 LLM。编辑 → 生成 → 复制。","Generated copy":"生成的文案","Near-zero running cost":"运行成本近乎为零","Measured live, 2026-12-18. No server, no per-call API.":"2026-12-18 线上实测。无服务器、无按次 API。","FAQ":"常见问题","Demo price, no payment taken. 70% to the Need-Score sponsorship pool, 30% operations.":"演示价，不收款。70% 进需求评分资助池，30% 运营。","ROC-AUC 0.707 (wait of 31+ days). Prioritises help, not a guarantee; shelters can override.":"ROC-AUC 0.707（等待 31 天以上）。只排优先级，非保证；收容所可覆盖。","Prototype · DEMO SAMPLE pets, RM9 + goals illustrative · No payment · Scores are estimates, not guarantees.":"原型 · 演示示例宠物、RM9 与目标均为示意 · 不收款 · 评分为估计，非保证。","First load ~95 KB":"首载 ~95 KB","First load ~95 KB → 1,000 cold users ≈ 95 MB free bandwidth. No server, no API: RM0 per 1,000 users.":"首载 ~95 KB → 1000 冷用户约 95 MB 免费带宽。无服务器、无 API：每 1000 用户 RM0。","Shelter dashboard":"收容所榜单","Need Score calculator":"需求评分计算器","Fundraising copy generator":"募捐文案生成器","Male":"雄","Female":"雌","Mixed group":"混合组","Yes":"是","No":"否","Not sure":"不确定","Healthy":"健康","Minor injury":"轻伤","Serious injury":"重伤","Not specified":"未注明","Small":"小","Medium":"中","Large":"大","Extra large":"特大","Short":"短","Long":"长","First load: ~95 KB":"首载：~95 KB","Per 1,000 users: RM0":"每 1000 用户：RM0","Browser-side ML":"浏览器端 ML","No APIs":"无 API","gzip. Repeat visits use cache.":"gzip。重复访问走缓存。","1,000 cold visits ≈":"1000 次冷访问约","of free GitHub Pages bandwidth (~0.095% of 100 GB/month). Hosting:":"免费 GitHub Pages 带宽（100 GB/月的 ~0.095%）。托管：","Need Score runs on-device:":"需求评分在设备端运行：","zero server compute":"零服务器计算","MobileNet optional, ~17.2 MB from free CDNs on first click. Photos never leave the device.":"MobileNet 可选，首次点击从免费 CDN 下载 ~17.2 MB。照片不离设备。","Template copy =":"模板文案 =","Retraining takes seconds on free resources. Future payments would go":"免费资源数秒重训。未来付款将","directly to the shelter":"直达收容所","via a licensed provider (fees TBC).":"经持牌支付商（费用待确认）。","Preview will appear here.":"预览将显示在这里。",". MobileNet optional, ~17.2 MB from free CDNs on first click. Photos never leave the device.":"。MobileNet 可选，首次点击从免费 CDN 下载 ~17.2 MB。照片不离设备。",". Retraining takes seconds on free resources. Future payments would go":"。免费资源数秒重训。未来付款将","Model metrics":"模型指标"};
+"Generated copy will appear here…": "生成的文案将显示在这里…", "Hide ✕": "隐藏 ✕", "Undo": "撤销", "Deck finished — full ranked list below.": "牌组翻完了——完整排序在下方。", "↺ Restart deck": "↺ 重翻牌组", "Drag the top card sideways to flick through matches — full list below stays put.": "横拖顶卡甩着翻匹配——下方完整列表不动。", "Analysing pixels…": "正在分析像素…","Questions, answered plainly":"常见问题，直说","Where does the RM9 go?":"RM9 去哪了？","RM9 is an illustrative demo price and no payment is collected on this page. In the model, 70% of makeover revenue enters a sponsorship pool allocated by Need Score to shelter pets, and 30% covers operations.":"RM9 是演示价，本页不收取任何付款。模型中 70% 的优化收入进入按需求评分分配给收容所宠物的资助池，30% 覆盖运营。","How accurate is the Need Score?":"需求评分有多准？","Validation ROC-AUC is 0.707 for predicting a wait of 31+ days. It prioritises help toward long-waiting pets; it is not a guarantee about any individual pet, and shelters can override it.":"预测等待 31 天以上的验证 ROC-AUC 为 0.707。它把帮助优先给久待宠物；不是对任何单只宠物的保证，收容所可覆盖它。","Why RM0 per 1,000 users?":"为什么每 1000 用户 RM0？","Static hosting plus browser-side inference: first load is about 97 KB, so 1,000 cold-cache users use roughly 97 MB of free-tier bandwidth. No server and no per-call API means hosting plus inference stays RM0 per 1,000 monthly users.":"静态托管 + 浏览器端推理：首载约 97 KB，1000 个冷缓存用户约用 97 MB 免费额度带宽。无服务器、无按次 API，托管+推理每 1000 月活用户保持 RM0。","Upload background":"上传背景","Reset default":"恢复默认","RM9 pricing model (demo): owners fund a makeover; revenue goes to the longest-waiting shelter pets, ranked by Need Score (ROC-AUC 0.707).":"RM9 定价模型（演示）：主人付费优化，收益按需求评分（ROC-AUC 0.707）给等待最久的收容所宠物。","Photos on-device":"照片不离设备","Photo score + fixes, in-browser.":"浏览器内照片评分 + 改进建议。","DEMO SAMPLE pets, ranked by fit + need.":"演示示例宠物，按契合 + 需求排序。","Who to feature first.":"先推广谁。","DEMO SAMPLE pets · No payment taken.":"演示示例宠物 · 不收取付款。","real ML":"真实 ML","On-device: MobileNet + pixel stats → Appeal Score.":"设备端：MobileNet + 像素统计 → 吸引力评分。","Drop a pet photo":"把宠物照片拖到这里","or choose a file.":"或选择文件。","Real photos only — no fake results.":"只用真实照片——不造假。","Run MobileNet (~17 MB)":"运行 MobileNet（~17 MB）","First run downloads ~17 MB. Offline: stats still work.":"首次下载 ~17 MB。离线时统计仍可用。","PHOTO APPEAL SCORE":"照片吸引力评分","Upload to measure brightness, contrast, sharpness, subject size.":"上传后测亮度、对比度、清晰度、主体大小。","Tips appear after analysis.":"分析后给出建议。","Long-wait risk, trained model, run in-browser. No model = no score.":"久待风险，已训练模型，浏览器内运行。无模型 = 无评分。","Photos":"照片数","Videos":"视频数","Quantity":"数量","Breed":"品种","Mixed breed?":"混种？","Colour 1":"颜色 1","Colour 2":"颜色 2","Colour 3":"颜色 3","State":"州","Listing description":"上架描述","characters":"字符","Six DEMO SAMPLE pets, ranked by fit + need.":"六只演示示例宠物，按契合 + 需求排序。","40% trait · 25% species · 20% budget · 15% need":"40% 性格 · 25% 物种 · 20% 预算 · 15% 需求","Budget (RM, demo)":"预算（RM，演示）","Demo board, ranked by need.":"演示榜单，按需求排序。","RM9 pool funds this list top-down.":"RM9 资金池自上而下资助此榜。","Drag the top card to flick through matches.":"横拖顶卡翻看匹配。","zero API cost":"零 API 成本","Templates, no LLM. Edit → generate → copy.":"模板生成，无 LLM。编辑 → 生成 → 复制。","Generated copy":"生成的文案","Near-zero running cost":"运行成本近乎为零","Measured live, 2026-12-18. No server, no per-call API.":"2026-12-18 线上实测。无服务器、无按次 API。","FAQ":"常见问题","Demo price, no payment taken. 70% to the Need-Score sponsorship pool, 30% operations.":"演示价，不收款。70% 进需求评分资助池，30% 运营。","ROC-AUC 0.707 (wait of 31+ days). Prioritises help, not a guarantee; shelters can override.":"ROC-AUC 0.707（等待 31 天以上）。只排优先级，非保证；收容所可覆盖。","Prototype · DEMO SAMPLE pets, RM9 + goals illustrative · No payment · Scores are estimates, not guarantees.":"原型 · 演示示例宠物、RM9 与目标均为示意 · 不收款 · 评分为估计，非保证。","First load ~97 KB":"首载 ~97 KB","First load ~97 KB → 1,000 cold users ≈ 97 MB free bandwidth. No server, no API: RM0 per 1,000 users.":"首载 ~97 KB → 1000 冷用户约 97 MB 免费带宽。无服务器、无 API：每 1000 用户 RM0。","Shelter dashboard":"收容所榜单","Need Score calculator":"需求评分计算器","Fundraising copy generator":"募捐文案生成器","Male":"雄","Female":"雌","Mixed group":"混合组","Yes":"是","No":"否","Not sure":"不确定","Healthy":"健康","Minor injury":"轻伤","Serious injury":"重伤","Not specified":"未注明","Small":"小","Medium":"中","Large":"大","Extra large":"特大","Short":"短","Long":"长","First load: ~97 KB":"首载：~97 KB","Per 1,000 users: RM0":"每 1000 用户：RM0","Browser-side ML":"浏览器端 ML","No APIs":"无 API","gzip. Repeat visits use cache.":"gzip。重复访问走缓存。","1,000 cold visits ≈":"1000 次冷访问约","of free GitHub Pages bandwidth (~0.097% of 100 GB/month). Hosting:":"免费 GitHub Pages 带宽（100 GB/月的 ~0.097%）。托管：","Need Score runs on-device:":"需求评分在设备端运行：","zero server compute":"零服务器计算","MobileNet optional, ~17.2 MB from free CDNs on first click. Photos never leave the device.":"MobileNet 可选，首次点击从免费 CDN 下载 ~17.2 MB。照片不离设备。","Template copy =":"模板文案 =","Retraining takes seconds on free resources. Future payments would go":"免费资源数秒重训。未来付款将","directly to the shelter":"直达收容所","via a licensed provider (fees TBC).":"经持牌支付商（费用待确认）。","Preview will appear here.":"预览将显示在这里。",". MobileNet optional, ~17.2 MB from free CDNs on first click. Photos never leave the device.":"。MobileNet 可选，首次点击从免费 CDN 下载 ~17.2 MB。照片不离设备。",". Retraining takes seconds on free resources. Future payments would go":"。免费资源数秒重训。未来付款将","Model metrics":"模型指标","Upload a pet photo":"上传宠物照片","Tap to choose, or drop an image here.":"点按选择，或把图片拖到这里。"};
 /* ---------- Phase 12: scroll reveal + stagger ----------
    Cards/sections rise 14px + fade in (transform/opacity only) when they
    enter the viewport, staggered 45ms apart (capped). Each element
