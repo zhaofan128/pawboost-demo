@@ -195,6 +195,63 @@
     .score-big{font-size:52px}
     .logo{font-size:19px}
   }
+
+  /* ---- interaction effects (2026-12-17): every action answers ---- */
+  header.top{transition:background .25s,box-shadow .25s}
+  header.top.scrolled{background:rgba(253,246,236,.72);backdrop-filter:blur(18px) saturate(1.5);
+    -webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 8px 28px rgba(94,52,14,.12)}
+  header.top .logo{transition:font-size .25s}
+  header.top.scrolled .logo{font-size:17px}
+  .hero h1{transform-origin:50% 0;will-change:transform,opacity}
+  /* skeleton shimmer */
+  .skel{border-radius:12px;background:linear-gradient(100deg,#f3e6d8 40%,#fdf3e3 50%,#f3e6d8 60%);
+    background-size:200% 100%;animation:shimmer 1.15s linear infinite}
+  @keyframes shimmer{from{background-position:180% 0}to{background-position:-20% 0}}
+  .skel-line{height:15px;margin:11px 0}.skel-big{height:44px;margin:8px 0}
+  .fade-in{animation:fade .38s cubic-bezier(.22,.8,.32,1)}
+  /* floating label + error shake */
+  .fx label{transition:transform .2s cubic-bezier(.22,.8,.32,1),color .2s;transform-origin:0 100%}
+  .fx:focus-within label{transform:translateY(-3px) scale(.82);color:#3D7BFF}
+  .fx input:focus,.fx select:focus,.fx textarea:focus{border-color:#3D7BFF;box-shadow:0 0 0 4px rgba(61,123,255,.16)}
+  .fx.err input,.fx.err select{border-color:var(--bad);box-shadow:0 0 0 4px rgba(179,38,30,.14)}
+  .fx.err label{color:var(--bad)}
+  .fx-msg{display:none;color:var(--bad);font-size:12.5px;font-weight:650;margin-top:5px}
+  .fx.err .fx-msg{display:block;animation:msgIn .25s cubic-bezier(.22,.8,.32,1)}
+  @keyframes msgIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  .shake{animation:shake .42s cubic-bezier(.36,.07,.19,.97)}
+  @keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}
+    30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+  /* swipe deck (match) */
+  #deckWrap{margin-top:16px}
+  .deck{position:relative;height:172px;max-width:520px;margin:0 auto;touch-action:pan-y}
+  .deck-card{position:absolute;inset:0;background:var(--card);border:1px solid var(--line);
+    border-radius:22px;box-shadow:var(--shadow-md);padding:18px 20px;user-select:none;
+    -webkit-user-select:none;cursor:grab}
+  .deck-card.top{cursor:grab}
+  .deck-card.pop{animation:deckPop .34s cubic-bezier(.22,.8,.32,1)}
+  @keyframes deckPop{from{transform:scale(.95)}to{transform:scale(1)}}
+  .deck-hint{text-align:center;margin-top:8px}
+  /* swipe-to-hide + undo */
+  .swipe-wrap{position:relative;border-radius:var(--radius);overflow:hidden}
+  .swipe-del{position:absolute;inset:0;background:linear-gradient(90deg,#d6453d,#b3261e);
+    color:#fff;font-weight:800;display:flex;align-items:center;justify-content:flex-end;
+    padding-right:22px;border-radius:var(--radius)}
+  .swipe-wrap>.pet-card{position:relative;z-index:1;height:100%;touch-action:pan-y}
+  .swipe-wrap.collapsing{transition:height .34s cubic-bezier(.22,.8,.32,1),opacity .3s,margin .34s}
+  #undoToast{position:fixed;left:50%;transform:translate(-50%,16px);bottom:calc(96px + env(safe-area-inset-bottom));
+    z-index:60;background:#2e2018;color:#fff;border-radius:999px;padding:11px 18px;font-size:14px;
+    display:flex;gap:14px;align-items:center;box-shadow:0 14px 36px rgba(46,32,24,.35);
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s cubic-bezier(.22,.8,.32,1)}
+  #undoToast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  #undoToast button{padding:5px 14px;font-size:13px}
+  @media(min-width:761px){#undoToast{bottom:26px}}
+  /* pull to refresh */
+  #ptr{position:fixed;top:-52px;left:50%;transform:translateX(-50%);z-index:55;width:44px;height:44px;
+    border-radius:50%;background:var(--card);border:1px solid var(--line-strong);box-shadow:var(--shadow-md);
+    display:grid;place-items:center;font-size:21px;pointer-events:none}
+  #ptr.spin span{display:inline-block;animation:ptrSpin .7s linear infinite}
+  @keyframes ptrSpin{to{transform:rotate(360deg)}}
+  body{overscroll-behavior-y:contain}
   @media(prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
     html{scroll-behavior:auto}
@@ -215,7 +272,7 @@
       check + listing copy makeover. That revenue is pooled and directed — using an ML
       “long-wait risk / need score” — to shelter pets who have waited the longest.</p>
     <div class="chips"><span class="badge">Need model AUC 0.707</span>
-      <span class="badge">First load ~78 KB</span><span class="badge">RM0 / 1,000 users</span>
+      <span class="badge">First load ~82 KB</span><span class="badge">RM0 / 1,000 users</span>
       <span class="badge">Photos stay on-device</span></div>
     <div class="row" style="justify-content:center">
       <a class="btn" href="#makeover" data-nav="makeover">Try the photo makeover →</a></div>
@@ -361,6 +418,7 @@
         <span class="small">Formula: 40% trait cosine + 25% species + 20% budget fit + 15% need level.</span></div>
       <div id="donateNotice" class="notice info hidden" role="status"></div>
     </div>
+    <div id="deckWrap"></div>
     <div class="grid3" id="petGrid" style="margin-top:16px"></div>
   </section>
 <section id="shelter">
@@ -405,13 +463,13 @@
     <p class="sub">Measured on the live demo, 2026-12-17 (curl, actual transfer bytes).
       Static hosting + browser-side inference: no server, no per-call API.</p>
     <div class="grid3">
-      <div class="card"><h3 style="margin-top:0">First load: ~78 KB</h3>
-        <p class="small">index.html 73,754 B → <b>~25.5 KB</b> gzip;
-        model.json 145,251 B → <b>52,482 B</b> gzip on the wire. Total first load <b>~78 KB</b>
+      <div class="card"><h3 style="margin-top:0">First load: ~82 KB</h3>
+        <p class="small">index.html 88,914 B → <b>~30.0 KB</b> gzip;
+        model.json 145,251 B → <b>52,482 B</b> gzip on the wire. Total first load <b>~82 KB</b>
         (GitHub Pages serves gzip; repeat visits use cache).</p></div>
       <div class="card"><h3 style="margin-top:0">Per 1,000 monthly users: RM0</h3>
-        <p class="small">1,000 cold-cache visits = <b>~78 MB</b> of GitHub Pages bandwidth —
-        <b>~0.078%</b> of the free 100 GB/month soft limit (~1.28M visits/month to reach it).
+        <p class="small">1,000 cold-cache visits = <b>~82 MB</b> of GitHub Pages bandwidth —
+        <b>~0.082%</b> of the free 100 GB/month soft limit (~1.22M visits/month to reach it).
         Hosting cost per 1,000 MAU: <b>RM0</b>.</p></div>
       <div class="card"><h3 style="margin-top:0">Browser-side ML</h3>
         <p class="small">Need Score inference runs on the visitor's device: <b>zero server compute</b>.
@@ -439,6 +497,202 @@
 const $ = id => document.getElementById(id);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+
+/* ---------- Interaction effects: every action answers ---------- */
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const FX_DELAY = REDUCED ? 0 : 450;
+function skeletonHTML(big) {
+  return '<div aria-hidden="true"><div class="skel skel-big" style="width:46%"></div>' +
+    '<div class="skel skel-line" style="width:92%"></div><div class="skel skel-line" style="width:78%"></div>' +
+    (big ? '<div class="skel skel-line" style="width:64%"></div>' : "") + "</div>";
+}
+function fieldOf(id) { const el = $(id); return el ? el.closest("div") : null; }
+function markError(id, msg) {
+  const f = fieldOf(id); if (!f) return false;
+  f.classList.add("fx", "err");
+  let m = f.querySelector(".fx-msg");
+  if (!m) { m = document.createElement("div"); m.className = "fx-msg"; f.appendChild(m); }
+  m.textContent = msg;
+  const input = $(id);
+  input.classList.remove("shake"); void input.offsetWidth; input.classList.add("shake");
+  input.focus({ preventScroll: false });
+  return false;
+}
+function clearError(id) { const f = fieldOf(id); if (f) f.classList.remove("err"); }
+function checkNum(id, min, max, label) {
+  const v = $(id).value.trim(), n = Number(v);
+  if (v === "" || !isFinite(n) || n < min || n > max)
+    return markError(id, label + " must be between " + min + " and " + max + ".");
+  clearError(id); return true;
+}
+function checkText(id, label) {
+  if (!$(id).value.trim()) return markError(id, label + " can't be empty.");
+  clearError(id); return true;
+}
+/* swipe deck state */
+let deckQueue = [], lastRanked = [];
+function renderDeck() {
+  const wrap = $("deckWrap"); if (!wrap) return;
+  if (!deckQueue.length) {
+    wrap.innerHTML = '<p class="small deck-hint">Deck finished — full ranked list below. ' +
+      '<button class="secondary" id="deckReset" type="button" style="padding:5px 14px">↺ Restart deck</button></p>';
+    const b = $("deckReset");
+    if (b) b.addEventListener("click", () => { deckQueue = [...lastRanked]; renderDeck(); });
+    return;
+  }
+  const cards = deckQueue.slice(0, 3).map((r, i) => {
+    const p = r.pet, back = i > 0;
+    const style = back ? `transform:scale(${1 - i * 0.05}) translateY(${i * 12}px);opacity:${1 - i * 0.25};z-index:${3 - i}`
+                       : "z-index:3";
+    return `<div class="deck-card${i === 0 ? " top pop" : ""}" data-deck="${i}" style="${style}">
+      <div style="display:flex;justify-content:space-between;align-items:start">
+        <span class="pet-emoji">${p.emoji}</span><span class="badge demo">DEMO SAMPLE</span></div>
+      <h3 style="margin:8px 0 2px">${esc(p.name)} <span class="small">· ${p.species} · ${p.ageMonths} months</span></h3>
+      <div><span class="match-score">${Math.round(r.score.total * 100)}%</span>
+        <span class="small">match · need <b class="${needClass(p.need)}">${p.need}</b> · demo goal RM${p.goal}</span></div>
+    </div>`;
+  }).reverse().join("");
+  wrap.innerHTML = `<div class="deck">${cards}</div>
+    <p class="small deck-hint">👈 Drag the top card sideways to flick through matches — full list below stays put.</p>`;
+  attachDeckDrag(wrap.querySelector(".deck-card.top"));
+}
+function attachDeckDrag(card) {
+  if (!card) return;
+  let startX = 0, startY = 0, dx = 0, lastX = 0, lastT = 0, vel = 0, dragging = false;
+  card.addEventListener("pointerdown", e => {
+    dragging = true; startX = lastX = e.clientX; startY = e.clientY; dx = 0; vel = 0;
+    lastT = performance.now(); card.setPointerCapture(e.pointerId);
+    card.style.transition = "none";
+  });
+  card.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    dx = e.clientX - startX;
+    const now = performance.now();
+    if (now > lastT) vel = (e.clientX - lastX) / (now - lastT);
+    lastX = e.clientX; lastT = now;
+    card.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`;
+    const next = card.parentElement.querySelector('[data-deck="1"]');
+    if (next) { const t = Math.min(1, Math.abs(dx) / 160);
+      next.style.transform = `scale(${0.95 + 0.05 * t}) translateY(${12 - 12 * t}px)`;
+      next.style.opacity = 0.75 + 0.25 * t; }
+  });
+  const release = () => {
+    if (!dragging) return; dragging = false;
+    const fly = Math.abs(dx) > 110 || Math.abs(vel) > 0.55;
+    card.style.transition = "transform .34s cubic-bezier(.22,.8,.32,1),opacity .3s";
+    if (fly) {
+      const dir = (dx || vel) >= 0 ? 1 : -1;
+      card.style.transform = `translateX(${dir * (innerWidth * 0.7 + 200)}px) rotate(${dir * 22}deg)`;
+      card.style.opacity = "0";
+      setTimeout(() => { deckQueue.shift(); renderDeck(); }, REDUCED ? 0 : 300);
+    } else {
+      card.style.transform = "";
+      const next = card.parentElement.querySelector('[data-deck="1"]');
+      if (next) { next.style.transition = "transform .3s,opacity .3s";
+        next.style.transform = "scale(0.95) translateY(12px)"; next.style.opacity = "0.75"; }
+    }
+  };
+  card.addEventListener("pointerup", release);
+  card.addEventListener("pointercancel", release);
+}
+/* swipe-to-hide with undo */
+let undoTimer = null;
+function showUndo(name, restore) {
+  const t = $("undoToast");
+  t.innerHTML = `<span>Hid ${esc(name)} (demo)</span><button type="button" id="undoBtn">Undo</button>`;
+  t.classList.add("show");
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(() => t.classList.remove("show"), 5000);
+  $("undoBtn").addEventListener("click", () => {
+    clearTimeout(undoTimer); t.classList.remove("show"); restore();
+  });
+}
+function attachSwipeHide(wrapEl, name) {
+  const card = wrapEl.querySelector(".pet-card");
+  let startX = 0, startY = 0, dx = 0, active = false, horiz = false;
+  card.addEventListener("pointerdown", e => {
+    if (e.target.closest("button")) return;
+    active = true; horiz = false; dx = 0; startX = e.clientX; startY = e.clientY;
+  });
+  card.addEventListener("pointermove", e => {
+    if (!active) return;
+    dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (!horiz && Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      horiz = true; card.setPointerCapture(e.pointerId); card.style.transition = "none";
+    }
+    if (horiz) card.style.transform = `translateX(${Math.min(0, dx)}px)`;
+  });
+  const release = () => {
+    if (!active) return; active = false;
+    if (!horiz) return;
+    const w = wrapEl.offsetWidth;
+    card.style.transition = "transform .3s cubic-bezier(.22,.8,.32,1)";
+    if (dx < -Math.min(140, w * 0.45)) {
+      card.style.transform = `translateX(${-w - 40}px)`;
+      const h = wrapEl.offsetHeight;
+      wrapEl.style.height = h + "px";
+      requestAnimationFrame(() => { wrapEl.classList.add("collapsing");
+        wrapEl.style.height = "0px"; wrapEl.style.opacity = "0"; wrapEl.style.margin = "0"; });
+      setTimeout(() => {
+        const parent = wrapEl.parentElement, next = wrapEl.nextSibling;
+        wrapEl.remove();
+        showUndo(name, () => { wrapEl.classList.remove("collapsing");
+          wrapEl.style.cssText = ""; card.style.transform = "";
+          parent.insertBefore(wrapEl, next); });
+      }, REDUCED ? 0 : 340);
+    } else card.style.transform = "";
+  };
+  card.addEventListener("pointerup", release);
+  card.addEventListener("pointercancel", release);
+}
+/* header shrink + hero title follows scroll */
+addEventListener("scroll", () => {
+  const y = scrollY;
+  document.querySelector("header.top").classList.toggle("scrolled", y > 60);
+  const h1 = document.querySelector(".hero h1");
+  if (h1 && $("page-home").classList.contains("active") && !REDUCED) {
+    const t = Math.min(1, y / 150);
+    h1.style.transform = `translateY(${-14 * t}px) scale(${1 - 0.16 * t})`;
+    h1.style.opacity = 1 - 0.35 * t;
+  }
+}, { passive: true });
+/* elastic pull-to-refresh (touch, top of page) */
+(function () {
+  let startY = 0, pulling = false, dist = 0;
+  const ptr = () => $("ptr");
+  addEventListener("touchstart", e => {
+    if (scrollY <= 0) { startY = e.touches[0].clientY; pulling = true; dist = 0; }
+  }, { passive: true });
+  addEventListener("touchmove", e => {
+    if (!pulling) return;
+    const raw = e.touches[0].clientY - startY;
+    if (raw <= 0) { dist = 0; return; }
+    dist = 127 * (1 - Math.exp(-raw / 180)); /* damping: 360px pull ≈ 110px travel */
+    const el = ptr();
+    el.style.top = (-52 + dist) + "px";
+    el.querySelector("span").style.transform = `rotate(${dist * 2.4}deg)`;
+  }, { passive: true });
+  addEventListener("touchend", () => {
+    if (!pulling) return; pulling = false;
+    const el = ptr();
+    el.style.transition = "top .45s cubic-bezier(.34,1.56,.64,1)";
+    if (dist > 72) {
+      el.style.top = "64px"; el.classList.add("spin");
+      rankPets(true); renderShelter();
+      setTimeout(() => { el.classList.remove("spin"); el.style.top = "-52px"; }, 750);
+    } else el.style.top = "-52px";
+    setTimeout(() => { el.style.transition = ""; }, 500);
+    dist = 0;
+  });
+})();
+/* floating-label fields */
+document.querySelectorAll("input,select,textarea").forEach(el => {
+  const f = el.closest("div");
+  if (f && f.querySelector("label")) f.classList.add("fx");
+  el.addEventListener("input", () => { if (f) f.classList.remove("err"); });
+});
 
 /* ---------- 2. Photo Makeover: canvas statistics ---------- */
 let currentImg = null; // HTMLImageElement of the uploaded photo
@@ -540,6 +794,8 @@ function renderStats(s) {
 
 function handlePhotoFile(file) {
   if (!file) return;
+  $("statList").innerHTML = skeletonHTML(true);
+  $("tipList").innerHTML = '<li class="small">Analysing pixels…</li>';
   const url = URL.createObjectURL(file);
   const img = new Image();
   img.onload = () => {
@@ -549,7 +805,7 @@ function handlePhotoFile(file) {
     $("noPhoto").classList.add("hidden");
     $("classifyBtn").disabled = false;
     $("classifyResult").innerHTML = "";
-    try { renderStats(analyseImage(img)); }
+    try { const st = analyseImage(img); setTimeout(() => { renderStats(st); $("statList").classList.add("fade-in"); }, FX_DELAY); }
     catch (e) { $("statList").innerHTML = '<div class="notice err">Could not read pixels from this image (' + esc(e.message) + '). Try a JPG/PNG.</div>'; }
   };
   img.onerror = () => { $("statList").innerHTML = '<div class="notice err">That file could not be loaded as an image.</div>'; };
@@ -577,7 +833,7 @@ let mobileNetModel = null;
 $("classifyBtn").addEventListener("click", async () => {
   if (!currentImg) return;
   const btn = $("classifyBtn"), notice = $("cdnNotice"), out = $("classifyResult");
-  btn.disabled = true; btn.textContent = "Loading MobileNet… (first run downloads weights)";
+  btn.disabled = true; btn.textContent = "Loading MobileNet… (first run downloads weights)"; out.innerHTML = skeletonHTML(false);
   notice.classList.add("hidden");
   try {
     if (!window.tf) await loadScript("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0");
@@ -818,12 +1074,20 @@ function predictNeed(model, raw, descText) {
 }
 $("needForm").addEventListener("submit", e => {
   e.preventDefault();
+  if (!checkNum("fAge", 0, 240, "Age") || !checkNum("fPhotoAmt", 0, 30, "Number of photos") ||
+      !checkNum("fFee", 0, 100000, "Adoption fee") || !checkNum("fQuantity", 1, 20, "Quantity") ||
+      !checkNum("fVideoAmt", 0, 10, "Number of videos")) return;
   const out = $("needResult");
   if (!MODEL) {
     out.innerHTML = '<div class="notice warn">⚠️ <b>model.json not loaded — demo form only.</b> No score computed.</div>';
     return;
   }
   const { prob, rawProb, contribs } = predictNeed(MODEL, formRawValues(MODEL), $("fDesc").value);
+  out.innerHTML = skeletonHTML(true);
+  setTimeout(() => { renderNeedResult(prob, contribs); }, FX_DELAY);
+});
+function renderNeedResult(prob, contribs) {
+  const out = $("needResult");
   const level = prob >= 0.75 ? ["High", "need-high"] : prob >= 0.5 ? ["Elevated", "need-elev"]
               : prob >= 0.3 ? ["Moderate", "need-mod"] : ["Lower", "need-mod"];
   const top = [...contribs].sort((a, b) => Math.abs(b.contrib) - Math.abs(a.contrib)).slice(0, 6);
@@ -845,7 +1109,8 @@ $("needForm").addEventListener("submit", e => {
     $("cAge").value = $("fAge").value;
     showPage("copy");
   });
-});
+  out.classList.remove("fade-in"); void out.offsetWidth; out.classList.add("fade-in");
+}
 
 /* ---------- 4. Sponsor Match: demo pets + real matching math ---------- */
 const TRAITS = ["cuddly","calm","playful","gentle","independent","energetic"];
@@ -885,7 +1150,7 @@ function needClass(n) { return n === "High" ? "need-high" : n === "Elevated" ? "
 function renderPets(ranked) {
   $("petGrid").innerHTML = ranked.map((r, idx) => {
     const p = r.pet;
-    return `<div class="card pet-card">
+    return `<div class="swipe-wrap" data-swipe="${esc(p.name)}"><div class="swipe-del">Hide ✕</div><div class="card pet-card">
       <div style="display:flex;justify-content:space-between;align-items:start">
         <span class="pet-emoji">${p.emoji}</span><span class="badge demo">DEMO SAMPLE</span></div>
       <h3 style="margin:0">#${idx+1} ${esc(p.name)} <span class="small">· ${p.species} · ${p.ageMonths} months</span></h3>
@@ -898,8 +1163,10 @@ function renderPets(ranked) {
       <div class="row">
         <button data-donate="${esc(p.name)}">Sponsor ${esc(p.name)} (demo)</button>
         <button class="secondary" data-copy="${esc(p.name)}">Write copy</button>
-      </div></div>`;
+      </div></div></div>`;
   }).join("");
+  document.querySelectorAll("[data-swipe]").forEach(w => attachSwipeHide(w, w.dataset.swipe));
+  lastRanked = ranked; deckQueue = [...ranked]; renderDeck();
   document.querySelectorAll("[data-donate]").forEach(b => b.addEventListener("click", () => {
     const n = $("donateNotice");
     n.innerHTML = "💛 <b>Demo only — no payment taken, no payment details collected.</b> In the real PawBoost, " +
@@ -918,15 +1185,19 @@ function renderPets(ranked) {
     showPage("copy");
   }));
 }
-function rankPets() {
+function rankPets(instant) {
+  if (!checkNum("pBudget", 0, 100000, "Budget")) return;
   const pref = { species: $("pSpecies").value, trait: $("pTrait").value,
                  budget: Math.max(0, Number($("pBudget").value) || 0) };
   const ranked = DEMO_PETS.map(pet => ({ pet, score: scorePet(pet, pref) }))
                           .sort((a, b) => b.score.total - a.score.total);
-  renderPets(ranked);
+  if (instant || REDUCED) { renderPets(ranked); return; }
+  $("petGrid").innerHTML = [0,1,2].map(() =>
+    '<div class="card">' + skeletonHTML(true) + "</div>").join("");
+  setTimeout(() => { renderPets(ranked); $("petGrid").classList.add("fade-in"); }, FX_DELAY);
 }
-$("matchBtn").addEventListener("click", rankPets);
-rankPets(); // initial ranking with default preferences
+$("matchBtn").addEventListener("click", () => rankPets(false));
+rankPets(true); // initial ranking with default preferences
 
 function renderShelter() {
 $("shelterRows").innerHTML = [...DEMO_PETS]
@@ -941,7 +1212,9 @@ $("shelterRows").innerHTML = [...DEMO_PETS]
 renderShelter();
 
 /* ---------- 5. Template copy generator (zero API cost) ---------- */
-function generateCopy() {
+function generateCopy(fromUser) {
+  if (fromUser && (!checkText("cName", "Pet name") || !checkNum("cAge", 0, 240, "Age") ||
+      !checkNum("cGoal", 0, 100000, "Goal"))) return;
   const name = $("cName").value.trim() || "This pet";
   const species = $("cSpecies").value, age = Number($("cAge").value) || 0;
   const traits = $("cTrait").value.split(",").map(s => s.trim()).filter(Boolean);
@@ -968,7 +1241,7 @@ Can't adopt right now? Sponsoring or simply sharing this post helps ${name} get 
   $("copyBtn").disabled = false;
   $("copyStatus").textContent = "Template-based copy generated locally — zero API cost. Please review before posting.";
 }
-$("copyGenBtn").addEventListener("click", generateCopy);
+$("copyGenBtn").addEventListener("click", () => generateCopy(true));
 $("copyBtn").addEventListener("click", async () => {
   const text = $("copyOut").value;
   try { await navigator.clipboard.writeText(text); $("copyStatus").textContent = "✅ Copied to clipboard."; }
@@ -982,7 +1255,7 @@ const ZH = {"Home": "首页", "Photo": "照片优化", "Need": "需求评分", "
 "Model metrics (as reported in model.json)":"模型指标（model.json 报告值）",
 "Biggest drivers for this pet":"这只宠物的主要驱动因素","match":"匹配度","Need level":"需求等级",
 "Demo goal":"演示目标","Sponsor":"资助","Write copy":"写文案","DEMO SAMPLE":"演示示例",
-"Generated copy will appear here…": "生成的文案将显示在这里…"};
+"Generated copy will appear here…": "生成的文案将显示在这里…", "Hide ✕": "隐藏 ✕", "Undo": "撤销", "Deck finished — full ranked list below.": "牌组翻完了——完整排序在下方。", "↺ Restart deck": "↺ 重翻牌组", "👈 Drag the top card sideways to flick through matches — full list below stays put.": "👈 横拖顶卡甩着翻匹配——下方完整列表不动。", "Analysing pixels…": "正在分析像素…"};
 function showPage(id) {
   document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + id));
   document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("active", a.dataset.nav === id));
@@ -1008,7 +1281,7 @@ function applyLang() {
     el.placeholder = (LANG === "zh" && ZH[el._ph]) ? ZH[el._ph] : el._ph;
   });
   $("langBtn").textContent = LANG === "zh" ? "EN" : "中文";
-  rankPets(); renderShelter(); generateCopy();
+  rankPets(true); renderShelter(); generateCopy();
   if (window._lastStats) renderStats(window._lastStats);
 }
 $("langBtn").addEventListener("click", () => { LANG = LANG === "zh" ? "en" : "zh"; applyLang(); });
@@ -1030,5 +1303,7 @@ $("langBtn").addEventListener("click", () => { LANG = LANG === "zh" ? "en" : "zh
 if (location.hash) { const h = location.hash.slice(1);
   if (document.getElementById("page-" + h)) showPage(h); }
 </script>
+<div id="ptr" aria-hidden="true"><span>🐾</span></div>
+<div id="undoToast" role="status"></div>
 </body>
 </html>
