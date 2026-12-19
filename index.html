@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f1e9">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4mcglioAXHQz882VflTnPY4JsnBK9hdVa4S225yVw8A=' 'unsafe-eval' https://cdn.jsdelivr.net/npm/@tensorflow/ https://cdn.jsdelivr.net/npm/@tensorflow-models/; style-src 'self' 'sha256-8uVSXsKGoZpRrUE9N20gGGKb9M24I6OszfgGhXVz7WU='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://tfhub.dev https://cdn.jsdelivr.net/npm/@tensorflow/ https://cdn.jsdelivr.net/npm/@tensorflow-models/ https://storage.googleapis.com; font-src 'self'; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; manifest-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Gu9Nh5Wvor6gEMQXBGwaTlYQIhfixvFlh4FhBN8UamA=' 'unsafe-eval' https://cdn.jsdelivr.net/npm/@tensorflow/ https://cdn.jsdelivr.net/npm/@tensorflow-models/; style-src 'self' 'sha256-8uVSXsKGoZpRrUE9N20gGGKb9M24I6OszfgGhXVz7WU='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://tfhub.dev https://cdn.jsdelivr.net/npm/@tensorflow/ https://cdn.jsdelivr.net/npm/@tensorflow-models/ https://storage.googleapis.com; font-src 'self'; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; manifest-src 'none'; base-uri 'self'; form-action 'self'">
 <title>PawBoost — AI Listing Makeover &amp; Sponsor Match (Prototype)</title>
 <meta name="description" content="Prototype: browser-side photo makeover, need-score model, and sponsor matching for long-waiting shelter pets. Demo data is labelled.">
 <!-- PawBoost single-file prototype, tabbed UI (EN/中文). Optional CDN only for
@@ -1071,6 +1071,7 @@ const safeStore = {
   set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
   remove(k) { try { localStorage.removeItem(k); return true; } catch (e) { return false; } }
 };
+LANG = safeStore.get("pawboost-lang-v1") === "zh" ? "zh" : "en";
 function needLevelFromProb(prob) {
   return prob >= 0.75 ? "High" : prob >= 0.5 ? "Elevated" : prob >= 0.3 ? "Moderate" : "Lower";
 }
@@ -1127,8 +1128,8 @@ let deckQueue = [], lastRanked = [], rankSeq = 0; const hiddenPetIds = new Set()
 function renderDeck() {
   const wrap = $("deckWrap"); if (!wrap) return;
   if (!deckQueue.length) {
-    wrap.innerHTML = '<p class="small deck-hint">Deck finished — full ranked list below. ' +
-      '<button class="secondary" id="deckReset" type="button" style="padding:5px 14px">↺ Restart deck</button></p>';
+    wrap.innerHTML = '<p class="small deck-hint">' + (isZh() ? "牌组翻完了——完整排序在下方。" : "Deck finished — full ranked list below.") + ' ' +
+      '<button class="secondary" id="deckReset" type="button" style="padding:5px 14px">' + (isZh() ? "↺ 重翻牌组" : "↺ Restart deck") + '</button></p>';
     const b = $("deckReset");
     if (b) b.addEventListener("click", () => { deckQueue = [...lastRanked]; renderDeck(); });
     return;
@@ -1139,14 +1140,14 @@ function renderDeck() {
                        : "z-index:3";
     return `<div class="deck-card${i === 0 ? " top pop" : ""}" data-deck="${i}" style="${style}" ${i === 0 ? 'tabindex="0" role="button" aria-label="Top match. Press left or right arrow for next card."' : 'aria-hidden="true"'}>
       <div style="display:flex;justify-content:space-between;align-items:start">
-        <span class="pet-emoji"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-paw"/></svg></span><span class="badge demo">${p.source === "local" ? "LOCAL" : "DEMO SAMPLE"}</span></div>
-      <h3 style="margin:8px 0 2px">${esc(p.name)} <span class="small">· ${esc(p.species)} · ${p.ageMonths} months</span></h3>
+        <span class="pet-emoji"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-paw"/></svg></span><span class="badge demo">${sourceLabel(p)}</span></div>
+      <h3 style="margin:8px 0 2px">${esc(p.name)} <span class="small">· ${isZh() ? (p.species === "cat" ? "猫" : "狗") : esc(p.species)} · ${p.ageMonths} ${isZh() ? "个月" : "months"}</span></h3>
       <div><span class="match-score">${Math.round(r.score.total * 100)}%</span>
-        <span class="small">match fit · need <b class="${needClass(p.need)}">${esc(p.need)}</b> · goal RM${p.goal}</span></div>
+        <span class="small">${isZh() ? "匹配契合度 · 需求" : "match fit · need"} <b class="${needClass(p.need)}">${esc(p.need)}</b> · ${isZh() ? "目标" : "goal"} RM${p.goal}</span></div>
     </div>`;
   }).reverse().join("");
   wrap.innerHTML = `<div class="deck">${cards}</div>
-    <p class="small deck-hint">Drag, or focus the top card and use ← / →.</p>`;
+    <p class="small deck-hint">${isZh() ? "横拖顶卡，或聚焦顶卡后用 ← / → 翻看。" : "Drag, or focus the top card and use ← / →."}</p>`;
   const topCard = wrap.querySelector(".deck-card.top");
   attachDeckDrag(topCard);
   if (topCard) topCard.addEventListener("keydown", e => {
@@ -1218,9 +1219,10 @@ function attachDeckDrag(card) {
 }
 /* swipe-to-hide with undo */
 let undoTimer = null;
-function showUndo(name, restore) {
+function showUndo(name, restore, action) {
   const t = $("undoToast");
-  t.innerHTML = `<span>Hid ${esc(name)} (demo)</span><button type="button" id="undoBtn">Undo</button>`;
+  const verb = action === "delete" ? (isZh() ? "已删除" : "Deleted") : (isZh() ? "已隐藏" : "Hid");
+  t.innerHTML = `<span>${verb} ${esc(name)}</span><button type="button" id="undoBtn">${isZh() ? "撤销" : "Undo"}</button>`;
   t.classList.add("show");
   clearTimeout(undoTimer);
   undoTimer = setTimeout(() => t.classList.remove("show"), 5000);
@@ -1366,6 +1368,7 @@ function analyseImage(img) {
   const h = Math.max(2, Math.round(img.naturalHeight * scale));
   const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
   const ctx = cv.getContext("2d", { willReadFrequently: true });
+  ctx.fillStyle = "#f6f1e9"; ctx.fillRect(0, 0, w, h); /* transparent pixels are not black */
   ctx.drawImage(img, 0, 0, w, h);
   const d = ctx.getImageData(0, 0, w, h).data;
   const n = w * h, lum = new Float32Array(n);
@@ -1434,24 +1437,25 @@ function renderStats(s) {
   $("appealScore").textContent = s.appeal;
   $("appealMeter").style.transform = "scaleX(" + (s.appeal / 100) + ")";
   const row = (k, v, note) => `<div class="stat"><span>${k}<br><span class="small">${note}</span></span><b>${v}</b></div>`;
+  const zhS = isZh();
   $("statList").innerHTML =
-    row("Brightness (mean luminance)", s.brightness.toFixed(0) + " / 255", "ideal ≈ 110–160") +
-    row("Contrast (luminance σ)", s.contrast.toFixed(1), "higher = punchier") +
-    row("Sharpness (Laplacian variance)", s.sharpness.toFixed(0), "low = blurry") +
-    row("Subject occupancy (approx.)", s.subjectPct.toFixed(0) + "% of frame", "vs border background") +
-    `<p class="small">Appeal = 25% brightness + 25% contrast + 30% sharpness + 20% subject.</p>`;
-  const tips = [];
-  if (s.brightness < 90) tips.push("Too dark (" + s.brightness.toFixed(0) + "/255): shoot by a window; tap the face to expose.");
-  else if (s.brightness > 200) tips.push("Overexposed (" + s.brightness.toFixed(0) + "/255): shade or morning light.");
-  else tips.push("Brightness good (" + s.brightness.toFixed(0) + "/255).");
-  if (s.sharpness < 60) tips.push("Blurry (" + s.sharpness.toFixed(0) + "): steady hand, focus on eyes.");
-  else if (s.sharpness < 200) tips.push("Moderately sharp (" + s.sharpness.toFixed(0) + ").");
-  else tips.push("Sharp (" + s.sharpness.toFixed(0) + ").");
-  if (s.subjectPct < 20) tips.push("Subject small (" + s.subjectPct.toFixed(0) + "%): move closer / crop.");
-  else if (s.subjectPct > 80) tips.push("Frame very full (" + s.subjectPct.toFixed(0) + "%): step back a little.");
-  else tips.push("Subject size good (" + s.subjectPct.toFixed(0) + "%).");
-  if (s.contrast < 25) tips.push("Low contrast (σ " + s.contrast.toFixed(1) + "): plainer background.");
-  tips.push("Lead with a face photo at eye level.");
+    row(zhS ? "亮度（平均明度）" : "Brightness (mean luminance)", s.brightness.toFixed(0) + " / 255", zhS ? "理想 ≈ 110–160" : "ideal ≈ 110–160") +
+    row(zhS ? "对比度（明度 σ）" : "Contrast (luminance σ)", s.contrast.toFixed(1), zhS ? "越高越有冲击力" : "higher = punchier") +
+    row(zhS ? "清晰度（Laplacian 方差）" : "Sharpness (Laplacian variance)", s.sharpness.toFixed(0), zhS ? "低 = 模糊" : "low = blurry") +
+    row(zhS ? "主体占比（近似）" : "Subject occupancy (approx.)", s.subjectPct.toFixed(0) + (zhS ? "% 画面" : "% of frame"), zhS ? "对比边缘背景" : "vs border background") +
+    `<p class="small">${zhS ? "吸引力 = 25% 亮度 + 25% 对比度 + 30% 清晰度 + 20% 主体。" : "Appeal = 25% brightness + 25% contrast + 30% sharpness + 20% subject."}</p>`;
+  const tips = [], zh = isZh();
+  if (s.brightness < 90) tips.push(zh ? "太暗（" + s.brightness.toFixed(0) + "/255）：靠窗拍，点脸部测光。" : "Too dark (" + s.brightness.toFixed(0) + "/255): shoot by a window; tap the face to expose.");
+  else if (s.brightness > 200) tips.push(zh ? "过曝（" + s.brightness.toFixed(0) + "/255）：遮阴或清晨光。" : "Overexposed (" + s.brightness.toFixed(0) + "/255): shade or morning light.");
+  else tips.push(zh ? "亮度不错（" + s.brightness.toFixed(0) + "/255）。" : "Brightness good (" + s.brightness.toFixed(0) + "/255).");
+  if (s.sharpness < 60) tips.push(zh ? "模糊（" + s.sharpness.toFixed(0) + "）：拿稳，对焦眼睛。" : "Blurry (" + s.sharpness.toFixed(0) + "): steady hand, focus on eyes.");
+  else if (s.sharpness < 200) tips.push(zh ? "清晰度中等（" + s.sharpness.toFixed(0) + "）。" : "Moderately sharp (" + s.sharpness.toFixed(0) + ").");
+  else tips.push(zh ? "清晰（" + s.sharpness.toFixed(0) + "）。" : "Sharp (" + s.sharpness.toFixed(0) + ").");
+  if (s.subjectPct < 20) tips.push(zh ? "主体太小（" + s.subjectPct.toFixed(0) + "%）：靠近一点 / 裁剪。" : "Subject small (" + s.subjectPct.toFixed(0) + "%): move closer / crop.");
+  else if (s.subjectPct > 80) tips.push(zh ? "画面太满（" + s.subjectPct.toFixed(0) + "%）：退后一点。" : "Frame very full (" + s.subjectPct.toFixed(0) + "%): step back a little.");
+  else tips.push(zh ? "主体大小不错（" + s.subjectPct.toFixed(0) + "%）。" : "Subject size good (" + s.subjectPct.toFixed(0) + "%).");
+  if (s.contrast < 25) tips.push(zh ? "对比度低（σ " + s.contrast.toFixed(1) + "）：换更素的背景。" : "Low contrast (σ " + s.contrast.toFixed(1) + "): plainer background.");
+  tips.push(zh ? "第一张用与眼睛齐平的正脸照。" : "Lead with a face photo at eye level.");
   $("tipList").innerHTML = tips.map(t => "<li>" + esc(t) + "</li>").join("");
 }
 
@@ -1905,35 +1909,42 @@ $("needForm").addEventListener("submit", e => {
   out.innerHTML = skeletonHTML(true);
   setTimeout(() => { if (seq === needSeq) renderNeedResult(prob, contribs, snapshot); }, FX_DELAY);
 });
+let lastNeedRender = null;
 function renderNeedResult(prob, contribs, snapshot) {
   const out = $("needResult");
   const level = prob >= 0.75 ? ["High", "need-high"] : prob >= 0.5 ? ["Elevated", "need-elev"]
               : prob >= 0.3 ? ["Moderate", "need-mod"] : ["Lower", "need-mod"];
   const top = [...contribs].sort((a, b) => Math.abs(b.contrib) - Math.abs(a.contrib)).slice(0, 6);
+  const zh = isZh(), levelZh = { High: "高", Elevated: "较高", Moderate: "中等", Lower: "较低" }[level[0]];
+  const alreadySaved = !!(lastNeedRender && lastNeedRender.snapshot === snapshot && lastNeedRender.saved);
+  lastNeedRender = { prob, contribs, snapshot, saved: alreadySaved };
   out.innerHTML =
-    `<div class="notice info">Long-wait risk probability: <b>${(prob*100).toFixed(1)}%</b> ·
-     Need level: <span class="${level[1]}">${level[0]}</span>
-     <span class="small">(thresholds: ≥75% High, ≥50% Elevated, ≥30% Moderate)</span></div>
+    `<div class="notice info">${zh ? "久待风险概率" : "Long-wait risk probability"}: <b>${(prob*100).toFixed(1)}%</b> ·
+     ${zh ? "需求等级" : "Need level"}: <span class="${level[1]}">${zh ? levelZh + " (" + level[0] + ")" : level[0]}</span>
+     <span class="small">${zh ? "（阈值：≥75% 高，≥50% 较高，≥30% 中等）" : "(thresholds: ≥75% High, ≥50% Elevated, ≥30% Moderate)"}</span></div>
      <div class="meter"><i id="needMeter"></i></div>
-     <h3 style="margin:12px 0 4px">Biggest drivers for this pet</h3>` +
+     <h3 style="margin:12px 0 4px">${zh ? "这只宠物的主要驱动因素" : "Biggest drivers for this pet"}</h3>` +
     top.map(c => `<div class="stat"><span class="mono">${esc(c.feat)}</span>
-      <span class="small">value ${c.x.toFixed(2)} × coef ${c.coef.toFixed(3)}</span>
+      <span class="small">${zh ? "值" : "value"} ${c.x.toFixed(2)} × ${zh ? "系数" : "coef"} ${c.coef.toFixed(3)}</span>
       <b>${c.contrib >= 0 ? "+" : ""}${c.contrib.toFixed(3)}</b></div>`).join("") +
-    `<p class="small">Positive contributions push risk up, negative push it down. This is a statistical
-     estimate to prioritise help (featuring, photo makeover, planned sponsor support) — not a judgement of the pet.
-     <button class="secondary" id="useNeedInCopy" type="button" style="padding:6px 14px">Use “${level[0]}” in copy generator ↓</button></p>
-     <div class="row"><label for="saveNeedTarget" style="margin:0">Save result to</label>
+    `<p class="small">${zh ? "正贡献推高风险，负贡献降低风险。这是用于排优先级的统计估计（推广、照片优化、规划中的资助支持），不是对宠物的评判。" :
+     "Positive contributions push risk up, negative push it down. This is a statistical estimate to prioritise help (featuring, photo makeover, planned sponsor support) — not a judgement of the pet."}
+     <button class="secondary" id="useNeedInCopy" type="button" style="padding:6px 14px">${zh ? "把「" + levelZh + "」用到文案生成器 ↓" : "Use “" + level[0] + "” in copy generator ↓"}</button></p>
+     <div class="row"><label for="saveNeedTarget" style="margin:0">${zh ? "保存结果到" : "Save result to"}</label>
      <select id="saveNeedTarget" style="max-width:100%">${window.__petOptionsHTML ? window.__petOptionsHTML(true) : ""}</select>
-     <button class="secondary" id="saveNeedPet" type="button" style="padding:6px 14px">Save to local pets</button>
+     <button class="secondary" id="saveNeedPet" type="button" style="padding:6px 14px">${zh ? "保存到本地宠物" : "Save to local pets"}</button>
      <span class="small" id="saveNeedStatus" role="status"></span></div>
-     <p class="small">Same-name pets are never merged: pick the exact record (name · species · ID · status) or create a new one.</p>`;
+     <p class="small">${zh ? "同名宠物永不合并：请选择准确记录（名字 · 物种 · ID · 状态）或新建一只。" :
+     "Same-name pets are never merged: pick the exact record (name · species · ID · status) or create a new one."}</p>`;
   requestAnimationFrame(() => { const m = $("needMeter"); if (m) m.style.transform = "scaleX(" + prob + ")"; });
   const saveBtn = $("saveNeedPet"), saveSel = $("saveNeedTarget");
+  if (saveBtn && alreadySaved) saveBtn.disabled = true;
   if (saveSel) saveSel.addEventListener("change", () => { if (saveBtn) saveBtn.disabled = false; });
   if (saveBtn) saveBtn.addEventListener("click", () => {
     if (saveBtn.disabled) return;
     saveBtn.disabled = true; /* rapid taps must not create duplicates */
     const ok = window.__saveNeedToPet && window.__saveNeedToPet(snapshot || lastNeedResult, saveSel ? saveSel.value : "__new__");
+    if (ok && lastNeedRender) lastNeedRender.saved = true;
     if (!ok) saveBtn.disabled = false;
   });
   $("useNeedInCopy").addEventListener("click", () => {
@@ -2054,7 +2065,7 @@ function savePets() {
   return ok;
 }
 function syncPets(message) {
-  const stored = savePets(); rankPets(true); renderShelter(); refreshPetSelects();
+  const stored = savePets(); rankPets(true, true); renderShelter(); refreshPetSelects();
   if (message && stored) petDataSay(message[0], message[1]);
   else if (message) petDataSay(message[0] + " Storage unavailable/full — kept for this session only.",
                                message[1] + " 存储不可用或已满——仅保留本次会话。");
@@ -2134,7 +2145,14 @@ function scorePet(pet, pref) {
   return { total, traitCos, speciesFit, budgetFit, needFit, reasons };
 }
 function needClass(n) { return n === "High" ? "need-high" : n === "Elevated" ? "need-elev" : "need-mod"; }
-function sourceLabel(p) { return p.source === "demo" ? "DEMO SAMPLE" : p.source === "imported" ? "IMPORTED" : "LOCAL"; }
+function sourceLabel(p) {
+  if (isZh()) return p.source === "demo" ? "演示示例" : p.source === "imported" ? "已导入" : "本地";
+  return p.source === "demo" ? "DEMO SAMPLE" : p.source === "imported" ? "IMPORTED" : "LOCAL";
+}
+const speciesLabel = sp => isZh() ? (sp === "cat" ? "猫" : "狗") : sp;
+const statusLabel = st => isZh() ? ({ available: "可领养", featured: "已推广", paused: "已暂停", adopted: "已领养" }[st] || st) : st;
+const useLabel = u => isZh() ? (u === "vet" ? "兽医护理" : u === "food" ? "食物" : "食物与兽医护理")
+                              : (u === "vet" ? "vet care" : u);
 function renderPets(ranked) {
   if (!ranked.length) {
     $("petGrid").innerHTML = '<div class="card"><h3>No pets to match</h3><p class="small">Add a local pet above or reset the demo pets. Adopted pets are excluded from matching.</p></div>';
@@ -2145,11 +2163,11 @@ function renderPets(ranked) {
     return `<div class="swipe-wrap" data-swipe="${esc(p.id)}"><div class="swipe-del">Hide ✕</div><div class="card pet-card">
       <div style="display:flex;justify-content:space-between;align-items:start">
         <span class="pet-emoji"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-paw"/></svg></span><span class="badge demo">${sourceLabel(p)}</span></div>
-      <h3 style="margin:0">#${idx+1} ${esc(p.name)} <span class="small">· ${esc(p.species)} · ${p.ageMonths} months · ${esc(p.status)}</span></h3>
+      <h3 style="margin:0">#${idx+1} ${esc(p.name)} <span class="small">· ${esc(speciesLabel(p.species))} · ${p.ageMonths} ${isZh() ? "个月" : "months"} · ${esc(statusLabel(p.status))}</span></h3>
       <div class="tags">${p.traits.map(t => `<span class="tag">${esc(t)}</span>`).join("") || '<span class="tag">traits not set</span>'}</div>
       <p class="small" style="margin:0">${esc(p.blurb || "No description yet.")}</p>
       <div class="stat"><span>Need level</span><b class="${needClass(p.need)}">${esc(p.need)}${isFiniteNum(p.needProb) ? " · " + (p.needProb*100).toFixed(1) + "%" : ""}</b></div>
-      <div class="stat"><span>${p.source === "demo" ? "Demo goal" : "Goal"}</span><b>RM${p.goal} · ${p.use === "vet" ? "vet care" : esc(p.use)}</b></div>
+      <div class="stat"><span>${p.source === "demo" ? "Demo goal" : "Goal"}</span><b>RM${p.goal} · ${esc(useLabel(p.use))}</b></div>
       ${p.photo ? `<div class="stat"><span>Photo Appeal</span><b>${p.photo.appeal} / 100</b></div>` : ""}
       <div><span class="match-score">${Math.round(r.score.total*100)}%</span> <span class="small">match fit (not adoption probability)</span></div>
       <ul class="tips small" style="margin:0">${r.score.reasons.map(x => "<li>" + esc(x) + "</li>").join("")}</ul>
@@ -2173,7 +2191,8 @@ else { hiddenPetIds.delete(pet.id); rankPets(true); }
   lastRanked = ranked; deckQueue = [...ranked]; renderDeck();
   document.querySelectorAll("[data-donate]").forEach(b => b.addEventListener("click", () => {
     const n = $("donateNotice");
-    n.innerHTML = "<b>Demo only — no payment taken.</b> No real sponsorship, pool or settlement exists yet; that would need a licensed provider and shelter confirmation.";
+    n.innerHTML = isZh() ? "<b>仅为演示——不收取任何款项。</b>目前没有真实资助、资金池或结算；那需要持牌支付商与收容所确认。"
+      : "<b>Demo only — no payment taken.</b> No real sponsorship, pool or settlement exists yet; that would need a licensed provider and shelter confirmation.";
     n.classList.remove("hidden"); n.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" });
   }));
   document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => {
@@ -2190,13 +2209,15 @@ hiddenPetIds.add(pet.id); rankPets(true);
 showUndo(pet.name, () => { hiddenPetIds.delete(pet.id); rankPets(true); });
   }));
 }
+let lastValidBudget = 300;
 function rankPets(instant, silent) {
 const seq = ++rankSeq;
-const budgetEl = $("pBudget"), budget = Number(budgetEl.value);
+const budgetEl = $("pBudget"), rawBudget = budgetEl.value.trim();
+let budget = rawBudget === "" ? NaN : Number(rawBudget);
 if (!Number.isFinite(budget) || budget < 0 || budget > 100000) {
-if (!silent) checkNum("pBudget", 0, 100000, "Budget");
-return;
-}
+if (!silent) { checkNum("pBudget", 0, 100000, "Budget"); return; }
+budget = lastValidBudget; /* data/lang re-render must stay in sync, not go stale or steal focus */
+} else lastValidBudget = budget;
 clearError("pBudget");
 const pref = { species: $("pSpecies").value, trait: $("pTrait").value, budget };
 const urgent = $("urgentFirst") && $("urgentFirst").checked;
@@ -2224,13 +2245,13 @@ b.goal - a.goal || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
   $("shelterRows").innerHTML = rows.length ? rows.map((p, i) => `<tr>
     <td><b>#${i+1}</b></td>
     <td><svg class="ic-svg td-paw" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-paw"/></svg> ${esc(p.name)}
-      <span class="small">(${esc(p.species)}, ${p.ageMonths} mo · ${sourceLabel(p)})</span></td>
+      <span class="small">(${esc(speciesLabel(p.species))}, ${p.ageMonths} ${isZh() ? "个月" : "mo"} · ${sourceLabel(p)})</span></td>
     <td class="${needClass(p.need)}">${esc(p.need)}${isFiniteNum(p.needProb) ? " " + (p.needProb*100).toFixed(1) + "%" : ""}</td>
     <td>RM${p.goal}${p.source === "demo" ? " (demo)" : ""}</td>
-    <td>${p.use === "vet" ? "Vet care" : esc(p.use)}</td>
+    <td>${esc(isZh() ? useLabel(p.use) : (p.use === "vet" ? "Vet care" : p.use))}</td>
     <td><label class="sr-only" for="status-${esc(p.id)}">Status for ${esc(p.name)}</label>
       <select class="status-select" id="status-${esc(p.id)}" data-status="${esc(p.id)}">
-      ${PET_STATUSES.map(st => `<option value="${st}"${st === p.status ? " selected" : ""}>${st}</option>`).join("")}</select></td>
+      ${PET_STATUSES.map(st => `<option value="${st}"${st === p.status ? " selected" : ""}>${statusLabel(st)}</option>`).join("")}</select></td>
     <td class="small">${p.status === "adopted" ? "Adopted — excluded from matching" :
       p.need === "High" ? "Feature first + photo makeover + planned sponsor push" :
       p.need === "Elevated" ? "Feature this week + refresh photos" : "Keep listed; re-check need score monthly"}</td>
@@ -2247,7 +2268,7 @@ b.goal - a.goal || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
     hiddenPetIds.delete(removed.id);
     if (lastSavedPetId === removed.id) lastSavedPetId = null;
     syncPets(["Deleted locally. Undo available briefly.", "已在本设备删除，可短暂撤销。"]);
-    showUndo(removed.name, () => { PETS.splice(Math.min(idx, PETS.length), 0, removed); syncPets(); });
+    showUndo(removed.name, () => { PETS.splice(Math.min(idx, PETS.length), 0, removed); syncPets(); }, "delete");
   }));
 }
 /* Local data actions + cross-page hooks (Need/Photo -> same pet record). */
@@ -2279,7 +2300,13 @@ $("importPetsFile").addEventListener("change", async e => {
   try {
     const parsed = JSON.parse(await f.text());
     if (seq !== importSeq) return; /* a newer import superseded this one */
-    const list = sanitizePets(Array.isArray(parsed) ? parsed : parsed.pets, "imported");
+    const rawList = Array.isArray(parsed) ? parsed : parsed.pets;
+    if (Array.isArray(rawList) && rawList.length > 200) {
+      petDataSay("Import has over 200 pets — trim it to 200 or fewer; nothing was changed.",
+                 "导入超过 200 只宠物——请删减到 200 只以内；未做任何修改。");
+      return;
+    }
+    const list = sanitizePets(rawList, "imported");
     if (!list || !list.length) throw new Error("invalid"); /* empty import must not wipe existing pets */
     PETS = list.map(pet => ({ ...pet, source: "imported" }));
     syncPets(["Imported " + PETS.length + " pets locally.", "已在本设备导入 " + PETS.length + " 只宠物。"]);
@@ -2363,8 +2390,7 @@ $("copyStatus").textContent = isZh()? "已编辑，未自动覆盖。": "Edited 
 $("copyGenBtn").addEventListener("click", () => generateCopy(true));
 let copyMorphTimer = null;
 $("copyBtn").addEventListener("click", async () => {
-const btn = $("copyBtn"), text = $("copyOut").value, orig = btn.dataset.label || btn.textContent;
-btn.dataset.label = orig;
+const btn = $("copyBtn"), text = $("copyOut").value;
 if (!text.trim()) { $("copyStatus").textContent = isZh()? "没有可复制的文案。": "Nothing to copy."; return;}
 let copied = false;
 try {
@@ -2380,7 +2406,8 @@ if (!copied) return;
 btn.classList.add("copied");
 btn.textContent = isZh()? "✓ 已复制": "✓ Copied";
 clearTimeout(copyMorphTimer);
-copyMorphTimer = setTimeout(() => { btn.classList.remove("copied"); btn.textContent = orig;}, 1600);
+copyMorphTimer = setTimeout(() => { btn.classList.remove("copied");
+btn.textContent = isZh()? "复制到剪贴板": "Copy to clipboard";}, 1600);
 });
 generateCopy();
 /* ---------- Tab navigation + language ---------- */
@@ -2399,7 +2426,17 @@ const ZH = {"Home": "首页", "Photo": "照片", "Need": "需求", "Match": "匹
 "Same-name pets are never merged: pick the exact record (name · species · ID · status) or create a new one.":"同名宠物永不合并：请选择准确记录（名字 · 物种 · ID · 状态）或新建一只。",
 "Model scope & calibration":"模型范围与校准","Generated copy (editable)":"生成的文案（可编辑）",
 "Draft only — verify every fact before posting. Nothing here proves a donation was received or paid to a shelter.":"仅为草稿——发布前核实每项事实。本页不证明捐款已收到或已支付给收容所。",
-"DEMO SAMPLE / local pets, ranked by fit + need. Match % is fit, not adoption probability.":"演示示例 / 本地宠物，按契合 + 需求排序。匹配 % 是契合度，不是领养概率。"};
+"DEMO SAMPLE / local pets, ranked by fit + need. Match % is fit, not adoption probability.":"演示示例 / 本地宠物，按契合 + 需求排序。匹配 % 是契合度，不是领养概率。",
+"match fit (not adoption probability)":"匹配契合度（非领养概率）","traits not set":"未设置性格","No description yet.":"暂无描述。",
+"Photo Appeal":"照片吸引力","Goal":"目标","Hide":"隐藏","Delete":"删除","available":"可领养","featured":"已推广",
+"paused":"已暂停","adopted":"已领养","months":"个月","mo":"个月","LOCAL":"本地","IMPORTED":"已导入",
+"No pets to match":"没有可匹配的宠物","Add a local pet above or reset the demo pets. Adopted pets are excluded from matching.":"在上方添加本地宠物或恢复演示宠物。已领养宠物不参与匹配。",
+"Adopted — excluded from matching":"已领养——不参与匹配","Feature first + photo makeover + planned sponsor push":"优先推广 + 照片优化 + 规划资助推送",
+"Feature this week + refresh photos":"本周推广 + 更新照片","Keep listed; re-check need score monthly":"保持上架；每月复查需求评分",
+"No local pets yet. Add one above or reset demo pets.":"暂无本地宠物。在上方添加或恢复演示宠物。",
+"ideal ≈ 110–160":"理想 ≈ 110–160","higher = punchier":"越高越有冲击力","low = blurry":"低 = 模糊",
+"vs border background":"对比边缘背景","Appeal = 25% brightness + 25% contrast + 30% sharpness + 20% subject.":"吸引力 = 25% 亮度 + 25% 对比度 + 30% 清晰度 + 20% 主体。",
+"Other / not listed":"其他 / 未列出"};
 /* ---------- Phase 12: scroll reveal + stagger ----------
    Cards/sections rise 14px + fade in (transform/opacity only) when they
    enter the viewport, staggered 45ms apart (capped). Each element
@@ -2455,8 +2492,7 @@ if (a.closest("nav.tabs")) { if (on) a.setAttribute("aria-current", "page"); els
 }
 document.querySelectorAll("[data-nav]").forEach(a =>
   a.addEventListener("click", e => { e.preventDefault(); showPage(a.dataset.nav); }));
-function applyLang() {
-  document.documentElement.lang = LANG === "zh" ? "zh-CN" : "en";
+function translateDOM() {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const nodes = [];
   while (walker.nextNode()) nodes.push(walker.currentNode);
@@ -2471,9 +2507,20 @@ function applyLang() {
     if (el._ph === undefined) el._ph = el.placeholder;
     el.placeholder = (LANG === "zh" && ZH[el._ph]) ? ZH[el._ph] : el._ph;
   });
+}
+function applyLang() {
+  document.documentElement.lang = LANG === "zh" ? "zh-CN" : "en";
+  safeStore.set("pawboost-lang-v1", LANG);
+  translateDOM();
   $("langBtn").textContent = LANG === "zh" ? "EN" : "中文";
   rankPets(true, true); renderShelter(); refreshPetSelects(); if (!copyDirty) generateCopy();
   if (window._lastStats) renderStats(window._lastStats);
+  if (typeof lastNeedRender !== "undefined" && lastNeedRender && $("saveNeedPet"))
+    renderNeedResult(lastNeedRender.prob, lastNeedRender.contribs, lastNeedRender.snapshot);
+  translateDOM(); /* dynamic cards/rows created above start in English */
+  const cb = $("copyBtn");
+  if (cb && !cb.classList.contains("copied"))
+    cb.textContent = LANG === "zh" ? "复制到剪贴板" : "Copy to clipboard";
 }
 
 /* Collapse advanced Need Score fields so the tab fits one screen. */
@@ -2585,6 +2632,8 @@ function applyLang() {
   const close = () => { menu.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); };
   btn.addEventListener("click", e => {
     e.stopPropagation(); sync();
+    $("bgMenu").classList.remove("open");
+    $("bgBtn").setAttribute("aria-expanded", "false");
     const open = menu.classList.toggle("open");
     btn.setAttribute("aria-expanded", open);
   });
@@ -2599,19 +2648,28 @@ function applyLang() {
   const inp = $("pBudget"), wrap = document.createElement("div");
   wrap.className = "stepper";
   inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(inp);
+  let stepTarget = null, stepSeq = 0;
+  inp.addEventListener("input", () => { stepTarget = null; stepSeq++; });
   const mk = (t, d, label) => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "step-btn"; b.textContent = t;
     b.setAttribute("aria-label", label);
     b.addEventListener("click", () => {
-      const from = Number(inp.value) || 0, to = clamp(from + d, 0, 100000);
+      /* Rapid taps accumulate from the pending target, not the mid-animation
+         value, and only the latest animation may write. */
+      const base = stepTarget !== null ? stepTarget : (Number(inp.value) || 0);
+      const to = clamp(base + d, 0, 100000);
+      stepTarget = to;
+      const seq = ++stepSeq;
       clearError("pBudget");
-      if (REDUCED) { inp.value = to; return; }
-      const t0 = performance.now();
+      if (REDUCED) { inp.value = to; stepTarget = null; return; }
+      const from = Number(inp.value) || 0, t0 = performance.now();
       const tick = t => {
+        if (seq !== stepSeq) return;
         const p = Math.min(1, (t - t0) / 220), e2 = 1 - Math.pow(1 - p, 3);
         inp.value = Math.round(from + (to - from) * e2);
         if (p < 1) requestAnimationFrame(tick);
+        else stepTarget = null;
       };
       requestAnimationFrame(tick);
     });
@@ -2676,6 +2734,7 @@ const dark = safeStore.get(TKEY) === "dark";
   const close = () => { menu.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); };
   btn.addEventListener("click", e => { e.stopPropagation();
     $("langMenu").classList.remove("open");
+    $("langBtn").setAttribute("aria-expanded", "false");
     const open = menu.classList.toggle("open"); btn.setAttribute("aria-expanded", open); });
   document.addEventListener("click", e => { if (!menu.contains(e.target)) close(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
@@ -2702,16 +2761,19 @@ if (!img.naturalWidth ||!img.naturalHeight || img.naturalWidth > IMAGE_LIMITS.si
 img.naturalHeight > IMAGE_LIMITS.side || img.naturalWidth * img.naturalHeight > IMAGE_LIMITS.pixels) {
 say("Image dimensions are too large.", "图片尺寸过大。"); return;
 }
-let w = Math.min(1280, img.naturalWidth), out = "";
+let w = Math.min(1280, img.naturalWidth), out = "", lastCanvas = null;
 for (let q = 0.8; q >= 0.4; q -= 0.13) {
 const c = document.createElement("canvas");
 c.width = w; c.height = Math.max(1, Math.round(img.naturalHeight * w / img.naturalWidth));
-c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+const cx = c.getContext("2d");
+cx.fillStyle = "#f6f1e9"; cx.fillRect(0, 0, c.width, c.height); /* transparency is not black */
+cx.drawImage(img, 0, 0, c.width, c.height);
+lastCanvas = c;
 out = c.toDataURL("image/jpeg", q);
 if (out.length < 1200000) break;
 w = Math.round(w * 0.75);
 }
-apply(out, luminance(img) < 0.46);
+apply(out, luminance(lastCanvas || img) < 0.46);
 if (safeStore.set(KEY, out)) say("Background saved on this device.", "背景已保存在本设备。");
 else say("Applied, but storage is unavailable/full — it will reset on reload.", "已应用，但存储不可用或已满——刷新后恢复默认。");
 };
@@ -2719,6 +2781,7 @@ img.src = url;
 });
 })();
 
+if (LANG === "zh") applyLang();
 if (location.hash) { const h = location.hash.slice(1);
 if (document.getElementById("page-" + h)) showPage(h);}
 addEventListener("hashchange", () => {

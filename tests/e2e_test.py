@@ -500,6 +500,89 @@ with tempfile.TemporaryDirectory() as td:
             page6.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
         ctx6.close()
 
+        # --- Round 4: functional regressions found by six-page probing ---
+        ctx7 = browser.new_context(viewport={'width': 390, 'height': 844})
+        page7 = ctx7.new_page(); page7.set_default_timeout(20000)
+        page7.route('**cdn.jsdelivr.net/**', lambda r: r.abort())
+        page7.goto(URL, wait_until='networkidle')
+        # header menus are mutually exclusive, aria-expanded stays truthful
+        page7.click('#langBtn'); page7.wait_for_timeout(150)
+        page7.click('#bgBtn'); page7.wait_for_timeout(150)
+        menus = page7.evaluate("""() => [langMenu.classList.contains('open'),
+            bgMenu.classList.contains('open'), langBtn.getAttribute('aria-expanded'),
+            bgBtn.getAttribute('aria-expanded')]""")
+        page7.click('#langBtn'); page7.wait_for_timeout(150)
+        menus2 = page7.evaluate("""() => [langMenu.classList.contains('open'),
+            bgMenu.classList.contains('open'), bgBtn.getAttribute('aria-expanded')]""")
+        page7.keyboard.press('Escape')
+        rec('round4 header menus mutually exclusive + aria',
+            menus == [False, True, 'false', 'true'] and menus2 == [True, False, 'false'], menus + menus2)
+        # empty budget is an error, not silently RM0
+        page7.evaluate("showPage('match')")
+        page7.fill('#pBudget', ''); page7.click('#matchBtn'); page7.wait_for_timeout(400)
+        rec('round4 empty budget rejected',
+            'Budget must be between' in page7.inner_text('#page-match'))
+        # invalid budget must not stale the grid or steal focus on data changes
+        page7.fill('#pBudget', '-5'); page7.fill('#newPetName', 'Sync Cat')
+        page7.fill('#newPetGoal', '100'); page7.click('#addPetBtn'); page7.wait_for_timeout(500)
+        sync = page7.evaluate("""() => [document.activeElement.id,
+            petGrid.textContent.includes('Sync Cat'),
+            shelterRows.textContent.includes('Sync Cat')]""")
+        rec('round4 invalid budget: add-pet still syncs grid, no focus steal',
+            sync[0] != 'pBudget' and sync[1] and sync[2], sync)
+        # budget stepper: rapid taps accumulate
+        page7.fill('#pBudget', '300')
+        page7.evaluate("""() => { const b = document.querySelectorAll('.step-btn');
+            b[1].click(); b[1].click(); }""")
+        page7.wait_for_timeout(700)
+        rec('round4 budget stepper rapid ++ accumulates to 400',
+            page7.input_value('#pBudget') == '400', page7.input_value('#pBudget'))
+        # delete toast says Deleted (not Hid / (demo)); import cap message is honest
+        page7.evaluate("document.querySelector('[data-delete-pet=\"demo-rocky\"]').click()")
+        page7.wait_for_timeout(500)
+        toast = page7.inner_text('#undoToast')
+        rec('round4 delete toast wording', toast.startswith('Deleted Rocky') and '(demo)' not in toast, toast)
+        big_import = os.path.join(td, 'big.json')
+        json.dump({'pets': [{'id': f'p{i}', 'name': f'Pet{i}', 'species': 'cat',
+                             'ageMonths': 5, 'goal': 10} for i in range(201)]},
+                  open(big_import, 'w'))
+        page7.set_input_files('#importPetsFile', big_import); page7.wait_for_timeout(600)
+        rec('round4 import over 200 pets: honest message, data unchanged',
+            'over 200 pets' in page7.inner_text('#petDataStatus')
+            and 'Sync Cat' in page7.inner_text('#shelterRows'),
+            page7.inner_text('#petDataStatus'))
+        # Need result follows language; language persists across reload
+        page7.evaluate("showPage('need')")
+        page7.wait_for_function("document.getElementById('needBtn').disabled === false")
+        page7.click('#langBtn'); page7.click('[data-lang="zh"]'); page7.wait_for_timeout(300)
+        page7.click('#needBtn'); page7.wait_for_timeout(800)
+        zh_need = page7.inner_text('#needResult')
+        page7.click('#langBtn'); page7.click('[data-lang="en"]'); page7.wait_for_timeout(300)
+        en_need = page7.inner_text('#needResult')
+        rec('round4 need result bilingual on language switch',
+            '久待风险概率' in zh_need and 'Long-wait risk probability' in en_need,
+            zh_need[:60])
+        page7.click('#langBtn'); page7.click('[data-lang="zh"]'); page7.wait_for_timeout(300)
+        page7.reload(wait_until='networkidle'); page7.wait_for_timeout(400)
+        rec('round4 language persists across reload',
+            page7.evaluate("document.documentElement.lang") == 'zh-CN'
+            and '首页' in page7.inner_text('nav.tabs'))
+        # copy button label returns in the current language after the morph
+        page7.evaluate("showPage('copy')"); page7.click('#copyGenBtn'); page7.wait_for_timeout(200)
+        page7.click('#copyBtn'); page7.wait_for_timeout(2100)
+        rec('round4 copy button label restored in Chinese',
+            page7.inner_text('#copyBtn') == '复制到剪贴板', page7.inner_text('#copyBtn'))
+        page7.click('#langBtn'); page7.click('[data-lang="en"]'); page7.wait_for_timeout(300)
+        # transparent background composites light, does not flip to dark theme
+        import base64 as _b64
+        page7.set_input_files('#bgInput', {'name': 't.png', 'mimeType': 'image/png',
+            'buffer': _b64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=')})
+        page7.wait_for_timeout(900)
+        rec('round4 transparent background stays light',
+            page7.evaluate("document.body.classList.contains('has-bg')")
+            and not page7.evaluate("document.body.classList.contains('theme-dark')"))
+        ctx7.close()
+
         rec('no page JS errors', not errors, errors[:3])
         browser.close()
 
